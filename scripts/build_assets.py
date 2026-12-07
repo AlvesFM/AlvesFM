@@ -50,7 +50,7 @@ GROUPS = [
 PROJECTS = [
     {
         "slug": "torvya",
-        "kicker": "NFC · PLATAFORMA DIGITAL",
+        "kicker": "NFC · QR CODE · PLATAFORMA",
         "name": "Torvya",
         "desc": "Projeto de tecnologia que envolve soluções com NFC e o "
                 "desenvolvimento de uma plataforma digital.",
@@ -442,28 +442,31 @@ def chip(d, x, y, label, strong=False):
 
 
 def nfc_visual(d, x, y, w, h):
-    """Arte do Torvya: cartão com chip e ondas NFC."""
-    cx, cy = x + w * .38, y + h * .55
-    d.define(radial("torvGlow", [(0, PURPLE, .5), (1, PURPLE, 0)]),
-             gradient("cardFill", [(0, "#2A1A6E"), (1, "#14154A")], x2=1, y2=1))
+    """Arte do Torvya: a plaquinha NFC oficial (master Universal) emitindo sinal."""
+    size = 224
+    px, py = x + 56, y + (h - size) / 2
+    cx, cy = px + size / 2, py + size / 2
+    data = base64.b64encode((ASSETS / "projects/torvya-placa.png").read_bytes()).decode()
+    d.define(radial("torvGlow", [(0, BLUE, .55), (.5, PURPLE_DEEP, .25), (1, PURPLE_DEEP, 0)]))
     parts = [
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16" fill="#0C0B22"/>',
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16" fill="url(#grid2)"/>',
-        f'<ellipse cx="{cx + 40}" cy="{cy}" rx="170" ry="120" fill="url(#torvGlow)"/>',
+        f'<ellipse cx="{cx + 20}" cy="{cy + 6}" rx="190" ry="130" fill="url(#torvGlow)"/>',
     ]
+    wx = px + size + 18
     for i in range(4):
-        r = 40 + i * 30
+        r = 26 + i * 22
         parts.append(
-            f'<path d="M{cx + 70 + r * .25:.1f} {cy - r * .8:.1f} A{r} {r} 0 0 1 {cx + 70 + r * .25:.1f} {cy + r * .8:.1f}" '
+            f'<path d="M{wx + r * .35:.1f} {cy - r * .8:.1f} A{r} {r} 0 0 1 {wx + r * .35:.1f} {cy + r * .8:.1f}" '
             f'stroke="{CYAN if i % 2 else PURPLE}" stroke-width="3" stroke-linecap="round" opacity=".2">'
             f'<animate attributeName="opacity" values=".15;1;.15" dur="2.2s" begin="{i * .25:.2f}s" repeatCount="indefinite"/></path>'
         )
     parts += [
-        f'<g transform="rotate(-12 {cx} {cy})">'
-        f'<rect x="{cx - 92}" y="{cy - 58}" width="150" height="100" rx="12" fill="url(#cardFill)" stroke="{PURPLE}" stroke-opacity=".7"/>'
-        f'<rect x="{cx - 74}" y="{cy - 36}" width="30" height="24" rx="5" fill="none" stroke="{CYAN}" stroke-opacity=".8"/>'
-        f'<path d="M{cx - 74} {cy - 24}h30M{cx - 59} {cy - 36}v24" stroke="{CYAN}" stroke-opacity=".5"/>'
-        + d.text("TORVYA", cx - 74, cy + 26, MONO_BOLD, 13, TEXT, ls=3) + "</g>",
+        f'<g transform="rotate(-5 {cx:.1f} {cy:.1f})">'
+        f'<rect x="{px + 6:.1f}" y="{py + 14:.1f}" width="{size - 12}" height="{size - 12}" rx="18" fill="#000" opacity=".45"/>'
+        f'<image x="{px:.1f}" y="{py:.1f}" width="{size}" height="{size}" xlink:href="data:image/png;base64,{data}"/>'
+        f'<animateTransform attributeName="transform" type="rotate" values="-5 {cx:.1f} {cy:.1f};-3 {cx:.1f} {cy:.1f};-5 {cx:.1f} {cy:.1f}" '
+        f'dur="6s" repeatCount="indefinite"/></g>',
     ]
     return "".join(parts)
 
