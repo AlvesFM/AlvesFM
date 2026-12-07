@@ -485,30 +485,32 @@ def chip(d, x, y, label, strong=False):
 
 
 def nfc_visual(d, x, y, w, h):
-    """Arte do Torvya: a placa oficial (master vetorial "Placa Universal") flutuando,
-    com reflexo, brilho e ondas NFC. Fonte: public/brand do repositório Torvya."""
-    plate = (ASSETS / "projects/torvya-placa.svgfrag").read_text(encoding="utf-8")
+    """Arte do Torvya: foto oficial da Torvya Connect (versão pública, com QR de demonstração,
+    public/produtos/connect-publico.png do repositório Torvya) flutuando com reflexo e ondas NFC."""
+    data = base64.b64encode((ASSETS / "projects/torvya-connect.webp").read_bytes()).decode()
+    href = f"data:image/webp;base64,{data}"
     d.define(
-        f'<symbol id="plate" viewBox="0 0 283.5 283.5">{plate}</symbol>',
         radial("torvGlow", [(0, NEON, .6), (.5, BLUE_2, .25), (1, BLUE_2, 0)]),
-        gradient("reflFade", [(0, "#071026", .1), (.75, "#071026", 1)], x2=0, y2=1),
-        gradient("plateEdge", [(0, "#FFFFFF", .9), (.5, CYAN, .4), (1, NEON, .8)], x2=1, y2=1),
+        radial("plateShadow", [(0, "#000", .7), (1, "#000", 0)]),
+        gradient("reflFade", [(0, "#071026", .15), (.7, "#071026", 1)], x2=0, y2=1),
     )
-    size = 158
-    px, py = x + 62, y + 20
+    size = 184
+    px, py = x + 50, y + 14
     cx, cy = px + size / 2, py + size / 2
+    base = py + size + 4
     clip = d.uid("panel")
     d.define(f'<clipPath id="{clip}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16"/></clipPath>')
+    float_anim = ('<animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" '
+                  'dur="5s" repeatCount="indefinite"/>')
     parts = [
         f'<g clip-path="url(#{clip})">',
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#071026"/>',
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#grid2)"/>',
-        f'<ellipse cx="{cx + 30:.0f}" cy="{cy:.0f}" rx="200" ry="120" fill="url(#torvGlow)">'
+        f'<ellipse cx="{cx + 30:.0f}" cy="{cy:.0f}" rx="210" ry="125" fill="url(#torvGlow)">'
         f'<animate attributeName="opacity" values=".8;1;.8" dur="4s" repeatCount="indefinite"/></ellipse>',
-        # piso refletivo
-        f'<path d="M{x} {py + size + 6}H{x + w}" stroke="{NEON}" stroke-opacity=".3"/>',
+        f'<path d="M{x} {base}H{x + w}" stroke="{NEON}" stroke-opacity=".3"/>',
     ]
-    wx = px + size + 22
+    wx = px + size + 14
     for i in range(4):
         r = 22 + i * 20
         parts.append(
@@ -516,22 +518,16 @@ def nfc_visual(d, x, y, w, h):
             f'stroke="{CYAN if i % 2 else NEON}" stroke-width="3" stroke-linecap="round" opacity=".2">'
             f'<animate attributeName="opacity" values=".15;1;.15" dur="2.2s" begin="{i * .25:.2f}s" repeatCount="indefinite"/></path>'
         )
-    float_anim = ('<animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" '
-                  'dur="5s" repeatCount="indefinite"/>')
-    base = py + size + 6
     parts += [
-        # reflexo
-        f'<g opacity=".45"><g>{float_anim.replace("0 -6", "0 6")}'
-        f'<use xlink:href="#plate" x="{px}" y="{base}" width="{size}" height="{size}" transform="translate(0 {2 * base}) scale(1 -1)"/></g></g>',
+        # reflexo no piso
+        f'<g opacity=".4"><g>{float_anim.replace("0 -6", "0 6")}'
+        f'<image x="{px}" y="{py}" width="{size}" height="{size}" xlink:href="{href}" '
+        f'transform="translate(0 {2 * base}) scale(1 -1)"/></g></g>',
         f'<rect x="{x}" y="{base}" width="{w}" height="{y + h - base}" fill="url(#reflFade)"/>',
+        f'<ellipse cx="{cx}" cy="{base - 2}" rx="{size * .42:.0f}" ry="7" fill="url(#plateShadow)">'
+        f'<animate attributeName="rx" values="{size * .42:.0f};{size * .36:.0f};{size * .42:.0f}" dur="5s" repeatCount="indefinite"/></ellipse>',
         # placa
-        f'<g>{float_anim}'
-        f'<rect x="{px + 8}" y="{py + 16}" width="{size - 16}" height="{size - 16}" rx="14" fill="#000" opacity=".5"/>'
-        f'<use xlink:href="#plate" x="{px}" y="{py}" width="{size}" height="{size}"/>'
-        f'<rect x="{px + .5}" y="{py + .5}" width="{size - 1}" height="{size - 1}" rx="8" stroke="url(#plateEdge)" stroke-width="1.2"/>'
-        f'<rect x="{px - 40}" y="{py}" width="30" height="{size}" fill="url(#glint)" transform="skewX(-14)">'
-        f'<animate attributeName="x" values="{px - 120};{px - 120};{px + size + 80}" keyTimes="0;.7;1" dur="7s" repeatCount="indefinite"/></rect>'
-        "</g>",
+        f'<g>{float_anim}<image x="{px}" y="{py}" width="{size}" height="{size}" xlink:href="{href}"/></g>',
         "</g>",
     ]
     return "".join(parts)
