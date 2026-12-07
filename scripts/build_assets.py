@@ -679,6 +679,7 @@ def main():
     button("projetos", "Ver projetos", "code")
     button("site", "Visitar site", "globe", primary=True)
     button("codigo", "Ver código", "code")
+    button("privado", "Códigos privados", "lock")
     # prontos para quando você quiser exibir outros contatos (veja o comentário no README)
     button("linkedin", "LinkedIn", "idcard")
     button("email", "E-mail", "mail")
