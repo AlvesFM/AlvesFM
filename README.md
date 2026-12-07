@@ -13,6 +13,8 @@
 <a href="https://github.com/AlvesFM"><img src="./assets/buttons/github.svg" height="46" alt="GitHub · AlvesFM" /></a>
 &nbsp;
 <a href="#projetos"><img src="./assets/buttons/projetos.svg" height="46" alt="Ver projetos" /></a>
+&nbsp;
+<a href="mailto:felipemribeiroalves@gmail.com"><img src="./assets/buttons/email.svg" height="46" alt="E-mail" /></a>
 
 </div>
 
@@ -75,12 +77,15 @@
 
 <div align="center">
 
+<a href="mailto:felipemribeiroalves@gmail.com"><img src="./assets/buttons/email.svg" height="46" alt="E-mail: felipemribeiroalves@gmail.com" /></a>
+&nbsp;
 <a href="https://github.com/AlvesFM"><img src="./assets/buttons/github.svg" height="46" alt="GitHub · AlvesFM" /></a>
 
+<sub>felipemribeiroalves@gmail.com</sub>
+
 <!--
-  Para adicionar outros contatos, copie a linha acima e troque o link, por exemplo:
+  Para adicionar o LinkedIn, troque o link e descomente a linha abaixo:
   <a href="https://www.linkedin.com/in/SEU-USUARIO"><img src="./assets/buttons/linkedin.svg" height="46" alt="LinkedIn" /></a>
-  <a href="mailto:SEU-EMAIL"><img src="./assets/buttons/email.svg" height="46" alt="E-mail" /></a>
   Os botões são gerados em scripts/build_assets.py (função button).
 -->
 
