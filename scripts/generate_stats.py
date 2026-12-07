@@ -47,6 +47,7 @@ query($login: String!) {
                  orderBy: {field: PUSHED_AT, direction: DESC}) {
       totalCount
       nodes {
+        name
         stargazerCount
         languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
           edges { size node { name } }
@@ -74,11 +75,13 @@ def fetch(login, token):
     return payload["data"]["user"]
 
 
-def summarize(user):
+def summarize(user, login):
     cal = user["contributionsCollection"]["contributionCalendar"]
     days = [d for w in cal["weeks"] for d in w["contributionDays"]]
     langs = {}
     for repo in user["repositories"]["nodes"]:
+        if repo["name"].lower() == login.lower():
+            continue  # o próprio repositório do perfil (scripts deste gerador) não conta
         for edge in repo["languages"]["edges"]:
             langs[edge["node"]["name"]] = langs.get(edge["node"]["name"], 0) + edge["size"]
     return {
@@ -251,7 +254,7 @@ def main():
         login = os.environ.get("GH_USER", "AlvesFM")
         if not token:
             raise SystemExit("Defina GITHUB_TOKEN.")
-        s = summarize(fetch(login, token))
+        s = summarize(fetch(login, token), login)
         out = OUT
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=-3)))  # horário de Brasília
     for name, doc in [("stats.svg", stats_card(s, now)), ("contributions.svg", contributions_card(s, now)),
