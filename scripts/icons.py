@@ -29,6 +29,11 @@ ICONS = {
         f'a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 5 4.5z"/>'
         '<path d="M12 7.2l1.05 2.6 2.6 1.05-2.6 1.05L12 14.5l-1.05-2.6-2.6-1.05 2.6-1.05z"/>'
     ),
+    # terminal com prompt: agente de código
+    "codex": (
+        f'<rect {STROKE} x="2.5" y="4" width="19" height="16" rx="3"/>'
+        f'<path {STROKE} d="m7 9.5 3 2.5-3 2.5M12.5 15h4.5"/>'
+    ),
     # órbita com seta subindo: "antigravidade"
     "antigravity": (
         f'<ellipse {STROKE} cx="12" cy="16.5" rx="9.5" ry="3.6"/>'

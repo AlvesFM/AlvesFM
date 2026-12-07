@@ -136,7 +136,7 @@ def stamp(now):
 
 
 def stats_card(s, now):
-    d = Doc(W, 230, "Estatísticas do GitHub de AlvesFM",
+    d = Doc(W, 230, "Estatísticas do GitHub de Felipe Alves",
             f"{s['total']} contribuições em 12 meses, sequência atual de {s['current']} dias, "
             f"maior sequência de {s['longest']} dias, {s['repos']} repositórios públicos.")
     base(d)
@@ -165,7 +165,7 @@ def contributions_card(s, now):
     cell, gap = 13.6, 3.6
     gx, gy = 40, 96
     H = gy + 7 * (cell + gap) + 64
-    d = Doc(W, round(H), "Gráfico de contribuições de AlvesFM",
+    d = Doc(W, round(H), "Gráfico de contribuições de Felipe Alves",
             f"{s['total']} contribuições públicas nos últimos 12 meses.")
     base(d)
     card_title(d, "CONTRIBUTION GRAPH", f"{s['total']} CONTRIBUIÇÕES · {stamp(now)}")
@@ -203,7 +203,7 @@ def languages_card(s, now):
     top = sorted(s["langs"].items(), key=lambda kv: -kv[1])[:6]
     rows = (len(top) + 2) // 3
     H = 150 + rows * 34
-    d = Doc(W, H, "Linguagens mais usadas por AlvesFM",
+    d = Doc(W, H, "Linguagens mais usadas por Felipe Alves",
             ", ".join(f"{n} {v / total:.1%}" for n, v in top) or "Sem dados de linguagem.")
     base(d)
     card_title(d, "TOP LANGUAGES · REPOSITÓRIOS PÚBLICOS", stamp(now))

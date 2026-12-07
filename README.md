@@ -1,16 +1,16 @@
 <!--
-  ALVESFM · Perfil do GitHub
+  Felipe Alves · Perfil do GitHub
   Os gráficos ficam em assets/ e são gerados por scripts/ (veja scripts/README.md).
   As estatísticas em assets/generated/ são atualizadas todo dia pelo GitHub Actions.
 -->
 
 <div align="center">
 
-<img src="./assets/header.svg" width="100%" alt="ALVESFM · Felipe Alves · AI-Assisted Developer | Technology Enthusiast · Building beyond limits." />
+<img src="./assets/header.svg" width="100%" alt="Felipe Alves · Estudante de Análise e Desenvolvimento de Sistemas · AI-Assisted Developer | Technology Enthusiast · Building beyond limits." />
 
 <br />
 
-<a href="https://github.com/AlvesFM"><img src="./assets/buttons/github.svg" height="46" alt="GitHub · AlvesFM" /></a>
+<a href="https://github.com/AlvesFM"><img src="./assets/buttons/github.svg" height="46" alt="GitHub" /></a>
 &nbsp;
 <a href="#projetos"><img src="./assets/buttons/projetos.svg" height="46" alt="Ver projetos" /></a>
 &nbsp;
@@ -23,14 +23,14 @@
 <a id="sobre"></a>
 <img src="./assets/sections/01-sobre.svg" width="100%" alt="01 · Sobre mim" />
 
-<img src="./assets/terminal.svg" width="100%" alt="Felipe Alves · ALVESFM. Estudante de Análise e Desenvolvimento de Sistemas. Desenvolvo sites para clientes de diferentes segmentos, com ferramentas de Inteligência Artificial no processo. Cuido do planejamento, do design e da implementação. Interesses: desenvolvimento web, inteligência artificial, automação e tecnologia. Aprimorando meus conhecimentos todos os dias." />
+<img src="./assets/terminal.svg" width="100%" alt="Felipe Alves, estudante de ADS. Estudante de Análise e Desenvolvimento de Sistemas. Desenvolvo sites para clientes de diferentes segmentos, com ferramentas de Inteligência Artificial no processo. Cuido do planejamento, do design e da implementação. Interesses: desenvolvimento web, inteligência artificial, automação e tecnologia. Aprimorando meus conhecimentos todos os dias." />
 
 <p align="center"><img src="./assets/divider.svg" width="100%" alt="" /></p>
 
 <a id="stack"></a>
 <img src="./assets/sections/02-stack.svg" width="100%" alt="02 · IA & Tecnologias" />
 
-<img src="./assets/stack.svg" width="100%" alt="Inteligência Artificial: Claude, ChatGPT, Gemini e Google Antigravity. Linguagens e dados: Python e SQL. Versionamento: Git e GitHub. Análise de dados: Power BI e Excel." />
+<img src="./assets/stack.svg" width="100%" alt="Inteligência Artificial: Claude, ChatGPT, Codex e Google Antigravity. Linguagens e dados: Python e SQL. Versionamento: Git e GitHub. Análise de dados: Power BI e Excel." />
 
 <p align="center"><img src="./assets/divider.svg" width="100%" alt="" /></p>
 
@@ -62,11 +62,11 @@
 <a id="estatisticas"></a>
 <img src="./assets/sections/04-estatisticas.svg" width="100%" alt="04 · Estatísticas no GitHub" />
 
-<img src="./assets/generated/stats.svg" width="100%" alt="Estatísticas do GitHub de AlvesFM: contribuições, sequência atual, maior sequência e repositórios públicos." />
+<img src="./assets/generated/stats.svg" width="100%" alt="Estatísticas do GitHub de Felipe Alves: contribuições, sequência atual, maior sequência e repositórios públicos." />
 
-<img src="./assets/generated/contributions.svg" width="100%" alt="Gráfico de contribuições de AlvesFM nos últimos 12 meses." />
+<img src="./assets/generated/contributions.svg" width="100%" alt="Gráfico de contribuições de Felipe Alves nos últimos 12 meses." />
 
-<img src="./assets/generated/languages.svg" width="100%" alt="Linguagens mais usadas nos repositórios públicos de AlvesFM." />
+<img src="./assets/generated/languages.svg" width="100%" alt="Linguagens mais usadas nos repositórios públicos de Felipe Alves." />
 
 <p align="center"><sub>Dados reais da API do GitHub, atualizados todos os dias por um workflow próprio, sem serviços de terceiros.</sub></p>
 
@@ -79,7 +79,7 @@
 
 <a href="mailto:felipemribeiroalves@gmail.com"><img src="./assets/buttons/email.svg" height="46" alt="E-mail: felipemribeiroalves@gmail.com" /></a>
 &nbsp;
-<a href="https://github.com/AlvesFM"><img src="./assets/buttons/github.svg" height="46" alt="GitHub · AlvesFM" /></a>
+<a href="https://github.com/AlvesFM"><img src="./assets/buttons/github.svg" height="46" alt="GitHub" /></a>
 
 <sub>felipemribeiroalves@gmail.com</sub>
 
@@ -91,6 +91,6 @@
 
 <br /><br />
 
-<img src="./assets/footer.svg" width="100%" alt="ALVESFM · Building beyond limits." />
+<img src="./assets/footer.svg" width="100%" alt="Felipe Alves · Building beyond limits." />
 
 </div>

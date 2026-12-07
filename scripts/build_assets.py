@@ -22,10 +22,12 @@ W = 1000
 
 # ── Conteúdo ────────────────────────────────────────────────────────
 NAME = "Felipe Alves"
-BRAND = "ALVESFM"
+STUDENT = "ESTUDANTE DE ADS"
+STUDENT_LONG = "Estudante de ADS"
 ROLE = "AI-Assisted Developer"
 ROLE_2 = "Technology Enthusiast"
 TAGLINE = "Building beyond limits."
+NAME_SIZE = 82
 INTERESTS = ["WEB", "AI", "AUTOMATION", "TECH"]
 
 ABOUT = [
@@ -38,7 +40,7 @@ FOLDERS = ["desenvolvimento-web/", "inteligencia-artificial/", "automacao/", "te
 STATUS = "aprimorando meus conhecimentos todos os dias"
 
 AI_TOOLS = [("claude", "Claude", "Anthropic"), ("chatgpt", "ChatGPT", "OpenAI"),
-            ("gemini", "Gemini", "Google"), ("antigravity", "Antigravity", "Google")]
+            ("codex", "Codex", "OpenAI"), ("antigravity", "Antigravity", "Google")]
 GROUPS = [
     ("LINGUAGENS & DADOS", [("python", "Python"), ("sql", "SQL")]),
     ("VERSIONAMENTO", [("git", "Git"), ("github", "GitHub")]),
@@ -136,7 +138,7 @@ def save(d, name):
 # ── 1. Cabeçalho ────────────────────────────────────────────────────
 def header():
     H = 440
-    d = Doc(W, H, f"{NAME} · {BRAND}", f"{ROLE} | {ROLE_2}. {TAGLINE}")
+    d = Doc(W, H, NAME, f"Estudante de Análise e Desenvolvimento de Sistemas. {ROLE} | {ROLE_2}. {TAGLINE}")
     brand_gradients(d)
     d.define(
         radial("orbP", [(0, PURPLE_DEEP, .75), (.55, PURPLE_DEEP, .18), (1, PURPLE_DEEP, 0)]),
@@ -150,6 +152,7 @@ def header():
         '<clipPath id="card"><rect width="1000" height="440" rx="26"/></clipPath>',
         gradient("scan", [(0, CYAN, 0), (.5, CYAN, .5), (1, CYAN, 0)]),
         gradient("shine", [(0, "#fff", 0), (.5, "#fff", .85), (1, "#fff", 0)]),
+        gradient("chipFill", [(0, PURPLE_DEEP, .75), (1, BLUE, .45)]),
         gradient("edge", [(0, PURPLE, .5), (.5, BLUE, .3), (1, CYAN, .5)], x2=1, y2=1, units=""),
     )
 
@@ -227,15 +230,15 @@ def header():
     shine = d.uid("m")
     d.define(
         f'<mask id="{shine}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">'
-        + d.text(BRAND, x0 - 4, 214, SANS_BLACK, 96, "#fff", ls=3) + "</mask>"
+        + d.text(NAME, x0 - 3, 206, SANS_BLACK, NAME_SIZE, "#fff", ls=1) + "</mask>"
     )
-    brand_w = d.measure(BRAND, SANS_BLACK, 96, 3)
+    brand_w = d.measure(NAME, SANS_BLACK, NAME_SIZE, 1)
     text = [
-        # etiqueta com o nome
-        f'<rect x="{x0}" y="78" width="{fmt(d.measure(NAME.upper(), MONO_MED, 14, 4) + 50)}" height="34" rx="17" '
-        f'fill="{PURPLE_DEEP}" fill-opacity=".22" stroke="{PURPLE}" stroke-opacity=".55"/>',
-        diamond(x0 + 19, 95, 5, CYAN),
-        d.text(NAME.upper(), x0 + 34, 100, MONO_MED, 14, TEXT, ls=4),
+        # destaque: estudante de ADS
+        f'<rect x="{x0}" y="76" width="{fmt(d.measure(STUDENT, MONO_BOLD, 15, 4) + 54)}" height="38" rx="19" '
+        f'fill="url(#chipFill)" stroke="{CYAN}" stroke-opacity=".7"/>',
+        f'<circle cx="{x0 + 21}" cy="95" r="5" fill="{CYAN}"><animate attributeName="opacity" values="1;.35;1" dur="2.4s" repeatCount="indefinite"/></circle>',
+        d.text(STUDENT, x0 + 36, 100.5, MONO_BOLD, 15, TEXT, ls=4),
         # wordmark com reflexo passando
         f'<rect x="{x0 - 8}" y="110" width="{fmt(brand_w + 16)}" height="130" fill="url(#gBrand)" mask="url(#{shine})"/>',
         f'<g mask="url(#{shine})"><rect x="-160" y="110" width="140" height="130" fill="url(#shine)" opacity=".55" transform="skewX(-18)">'
@@ -278,7 +281,7 @@ def header():
 
 # ── 2. Separador e títulos de seção ─────────────────────────────────
 def divider():
-    d = Doc(W, 36, "Separador ALVESFM")
+    d = Doc(W, 36, "Separador")
     brand_gradients(d)
     d.define(radial("dot", [(0, "#fff"), (.3, CYAN), (1, CYAN, 0)]))
     d.add(
@@ -318,7 +321,7 @@ def section_titles():
 def terminal():
     size, lh, x0 = 22, 37, 40
     lines = []  # (tipo, conteúdo)
-    lines += [("cmd", "whoami"), ("out_bold", f"{NAME}  ·  {BRAND}"), ("gap", "")]
+    lines += [("cmd", "whoami"), ("out_bold", f"{NAME}  ·  {STUDENT_LONG}"), ("gap", "")]
     lines += [("cmd", "cat sobre.md")] + [("out", t) for t in ABOUT] + [("gap", "")]
     lines += [("cmd", "ls interesses/"), ("dirs", FOLDERS), ("gap", "")]
     lines += [("cmd", "echo $STATUS"), ("status", STATUS)]
@@ -331,10 +334,10 @@ def terminal():
         f'<path d="M1 64H999" stroke="{LINE}"/>',
         f'<circle cx="34" cy="33" r="6.5" fill="{PURPLE}"/><circle cx="56" cy="33" r="6.5" fill="{BLUE}"/>'
         f'<circle cx="78" cy="33" r="6.5" fill="{CYAN}"/>',
-        d.text("felipe@alvesfm: ~", 500, 38, MONO_MED, 14, TEXT_2, "middle", ls=1),
+        d.text("felipe@portfolio: ~", 500, 38, MONO_MED, 14, TEXT_2, "middle", ls=1),
         d.text("zsh", 960, 38, MONO, 13, "#5F5E86", "end"),
     )
-    prompt = "alvesfm"
+    prompt = "felipe"
     pw = d.measure(prompt, MONO_BOLD, size)
     y, t = 72 + 34, .5
     for kind, content in lines:
@@ -399,7 +402,7 @@ def tool_tile(d, x, y, w, h, key, name, sub=None, delay=0.0, big=False):
 def stack():
     H = 520
     d = Doc(W, H, "IA e tecnologias que Felipe utiliza",
-            "Claude, ChatGPT, Gemini, Google Antigravity, Python, SQL, Git, GitHub, Power BI e Excel.")
+            "Claude, ChatGPT, Codex, Google Antigravity, Python, SQL, Git, GitHub, Power BI e Excel.")
     brand_gradients(d)
     d.define(
         gradient("tileFill", [(0, PURPLE_DEEP, .55), (1, BLUE, .35)], x2=1, y2=1),
@@ -549,7 +552,7 @@ def button(name, label, ico, primary=False):
 # ── 7. Rodapé ───────────────────────────────────────────────────────
 def footer():
     H = 230
-    d = Doc(W, H, f"{BRAND} · {TAGLINE}")
+    d = Doc(W, H, f"{NAME} · {TAGLINE}")
     brand_gradients(d)
     d.define(radial("fGlow", [(0, PURPLE_DEEP, .55), (1, PURPLE_DEEP, 0)]),
              '<clipPath id="fc"><rect width="1000" height="230" rx="26"/></clipPath>')
@@ -569,7 +572,7 @@ def footer():
         "</g>",
         f'<rect x=".5" y=".5" width="999" height="229" rx="26" stroke="url(#gPurpleBlue)" stroke-opacity=".5"/>',
         d.gradient_text(TAGLINE, 500, 88, "gBrand", SANS_BOLD, 34, "middle"),
-        d.text(f"{BRAND}  ·  {NAME.upper()}", 500, 124, MONO_MED, 13, TEXT_2, "middle", ls=4),
+        d.text(f"{NAME.upper()}  ·  {STUDENT}", 500, 124, MONO_MED, 13, TEXT_2, "middle", ls=4),
     )
     save(d, "footer.svg")
 
@@ -583,7 +586,7 @@ def main():
     stack()
     for i, p in enumerate(PROJECTS, 1):
         project_card(i, p)
-    button("github", "GitHub · AlvesFM", "github", primary=True)
+    button("github", "GitHub", "github", primary=True)
     button("projetos", "Ver projetos", "code")
     button("site", "Visitar site", "globe", primary=True)
     button("codigo", "Ver código", "code")
