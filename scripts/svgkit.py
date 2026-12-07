@@ -12,17 +12,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 
-# ── Identidade ALVESFM ──────────────────────────────────────────────
-BG = "#080817"
-BG_2 = "#0E0D24"
-PURPLE_DEEP = "#5426B8"
-PURPLE = "#8B5CF6"
-BLUE = "#405BFF"
-CYAN = "#36C8FF"
-MAGENTA = "#FF36B5"  # só em pequenos detalhes
-TEXT = "#E8E9FF"
-TEXT_2 = "#A5A5C0"
-LINE = "#25234A"
+# ── Identidade: azul radiante ───────────────────────────────────────────────────────────────────────────────────
+BG = "#050816"
+BG_2 = "#0A1024"
+BLUE_2 = "#164BFF"
+BLUE = "#0066FF"
+NEON = "#00A3FF"
+CYAN = "#00D9FF"
+VIOLET = "#7B61FF"  # só em pequenos detalhes
+TEXT = "#EAF4FF"
+TEXT_2 = "#9DB2D3"
+LINE = "#16264A"
 
 SANS = "sora-600"
 SANS_BOLD = "sora-700"
@@ -139,7 +139,7 @@ class Doc:
         )
 
     # ── molduras ──
-    def frame(self, x=0, y=0, w=None, h=None, r=22, glow=True, border_id=None):
+    def frame(self, x=0, y=0, w=None, h=None, r=22, glow=True, border_id=None, beam=0.0):
         """Painel de vidro escuro com borda em gradiente."""
         w = w or self.w
         h = h or self.h
@@ -147,14 +147,14 @@ class Doc:
         bid = border_id or self.uid("border")
         self.define(
             f'<linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1">'
-            f'<stop offset="0" stop-color="#15133A" stop-opacity=".92"/>'
+            f'<stop offset="0" stop-color="#0B1838" stop-opacity=".92"/>'
             f'<stop offset="1" stop-color="{BG}" stop-opacity=".96"/></linearGradient>'
         )
         if not border_id:
             self.define(
                 f'<linearGradient id="{bid}" x1="0" y1="0" x2="1" y2="1">'
-                f'<stop offset="0" stop-color="{PURPLE}" stop-opacity=".85"/>'
-                f'<stop offset=".5" stop-color="{BLUE}" stop-opacity=".35"/>'
+                f'<stop offset="0" stop-color="{BLUE}" stop-opacity=".85"/>'
+                f'<stop offset=".5" stop-color="{NEON}" stop-opacity=".35"/>'
                 f'<stop offset="1" stop-color="{CYAN}" stop-opacity=".6"/></linearGradient>'
             )
         parts = [
@@ -166,6 +166,17 @@ class Doc:
             parts.append(
                 f'<path d="M{fmt(x + r)} {fmt(y + 1)} H{fmt(x + w - r)}" stroke="#FFFFFF" '
                 f'stroke-opacity=".10" stroke-width="1"/>'
+            )
+        if beam:
+            # feixe de luz percorrendo a borda (beam = segundos de atraso)
+            if "beamGrad" not in "".join(self.defs):
+                self.define('<linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0">'
+                            f'<stop offset="0" stop-color="{NEON}"/><stop offset="1" stop-color="{CYAN}"/></linearGradient>')
+            parts.append(
+                f'<rect x="{fmt(x + .5)}" y="{fmt(y + .5)}" width="{fmt(w - 1)}" height="{fmt(h - 1)}" rx="{r}" '
+                f'stroke="url(#beamGrad)" stroke-width="1.6" stroke-linecap="round" pathLength="1000" '
+                f'stroke-dasharray="70 930" opacity=".9">'
+                f'<animate attributeName="stroke-dashoffset" values="0;-1000" dur="9s" begin="{-beam:.1f}s" repeatCount="indefinite"/></rect>'
             )
         return "".join(parts)
 

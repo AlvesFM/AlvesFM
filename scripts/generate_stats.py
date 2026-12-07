@@ -19,15 +19,15 @@ import urllib.request
 from pathlib import Path
 
 from svgkit import (
-    BG, BLUE, CYAN, LINE, MAGENTA, MONO, MONO_BOLD, MONO_MED, PURPLE, PURPLE_DEEP, SANS, SANS_BOLD,
+    BG, NEON, CYAN, LINE, VIOLET, MONO, MONO_BOLD, MONO_MED, BLUE, BLUE_2, SANS, SANS_BOLD,
     SANS_REG, TEXT, TEXT_2, Doc, fmt, gradient, radial,
 )
 
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "assets" / "generated"
 W = 1000
-LANG_COLORS = [PURPLE, BLUE, CYAN, "#C4B5FD", PURPLE_DEEP, "#7DD3FC"]
-HEAT = ["#16153A", "#2E1C78", PURPLE_DEEP, PURPLE, CYAN]
+LANG_COLORS = [BLUE, NEON, CYAN, "#7FD8FF", BLUE_2, "#2B7BFF"]
+HEAT = ["#0E1A3A", "#0A2E7A", BLUE_2, BLUE, CYAN]
 MONTHS = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
 
 QUERY = """
@@ -116,11 +116,11 @@ def streaks(days):
 # ── Desenho ─────────────────────────────────────────────────────────
 def base(d):
     d.define(
-        gradient("gNum", [(0, "#C9B8FF"), (.5, PURPLE), (1, BLUE)], x2=1, y2=1),
-        gradient("gPurpleBlue", [(0, PURPLE), (1, BLUE)]),
-        radial("glow", [(0, PURPLE_DEEP, .35), (1, PURPLE_DEEP, 0)], cx=.0, cy=0, r=1),
+        gradient("gNum", [(0, "#BFE6FF"), (.5, BLUE), (1, NEON)], x2=1, y2=1),
+        gradient("gBlueNeon", [(0, BLUE), (1, NEON)]),
+        radial("glow", [(0, BLUE_2, .35), (1, BLUE_2, 0)], cx=.0, cy=0, r=1),
     )
-    d.add(d.frame(r=22))
+    d.add(d.frame(r=22, beam=2))
     d.add(f'<rect x="1" y="1" width="{d.w - 2}" height="{d.h - 2}" rx="22" fill="url(#glow)"/>')
 
 
@@ -128,7 +128,7 @@ def card_title(d, label, right=""):
     d.add(f'<path d="M36 34 41 39 36 44 31 39z" fill="{CYAN}"/>')
     d.add(d.text(label, 52, 44, MONO_MED, 13, TEXT_2, ls=3))
     if right:
-        d.add(d.text(right, W - 36, 44, MONO, 12, "#6F6E98", "end"))
+        d.add(d.text(right, W - 36, 44, MONO, 12, "#5E7499", "end"))
 
 
 def stamp(now):
@@ -155,7 +155,7 @@ def stats_card(s, now):
         d.add(d.gradient_text(value, x + 22, 122, "gNum", SANS_BOLD, 40))
         d.add(d.text(label.upper(), x + 22, 152, MONO, 10.5, TEXT_2, ls=1.5))
         if i == 1 and s["current"]:
-            d.add(f'<circle cx="{fmt(x + tw - 24)}" cy="84" r="4" fill="{MAGENTA}">'
+            d.add(f'<circle cx="{fmt(x + tw - 24)}" cy="84" r="4" fill="{VIOLET}">'
                   f'<animate attributeName="opacity" values="1;.25;1" dur="2s" repeatCount="indefinite"/></circle>')
     return d
 
@@ -176,7 +176,7 @@ def contributions_card(s, now):
         x = gx + wi * (cell + gap)
         first = dt.date.fromisoformat(week[0]["date"])
         if first.month != last_month and first.day <= 7 and wi < len(weeks) - 2:
-            d.add(d.text(MONTHS[first.month - 1], x, gy - 14, MONO, 11, "#6F6E98", ls=1))
+            d.add(d.text(MONTHS[first.month - 1], x, gy - 14, MONO, 11, "#5E7499", ls=1))
             last_month = first.month
         for di, day in enumerate(week):
             n = day["contributionCount"]
@@ -190,10 +190,10 @@ def contributions_card(s, now):
           f'<animate attributeName="x" values="-120;-120;{W}" keyTimes="0;.55;1" dur="8s" repeatCount="indefinite"/></rect>')
     # legenda
     ly = round(H) - 30
-    d.add(d.text("MENOS", W - 230, ly + 10, MONO, 11, "#6F6E98", ls=1))
+    d.add(d.text("MENOS", W - 230, ly + 10, MONO, 11, "#5E7499", ls=1))
     for i, c in enumerate(HEAT):
         d.add(f'<rect x="{W - 178 + i * 20}" y="{ly}" width="13.6" height="13.6" rx="3" fill="{c}"/>')
-    d.add(d.text("MAIS", W - 72, ly + 10, MONO, 11, "#6F6E98", ls=1))
+    d.add(d.text("MAIS", W - 72, ly + 10, MONO, 11, "#5E7499", ls=1))
     d.add(d.text(f"{s['commits']} commits · {s['prs']} pull requests", gx, ly + 10, MONO, 12, TEXT_2))
     return d
 
@@ -210,7 +210,7 @@ def languages_card(s, now):
     bx, by, bw, bh = 36, 76, W - 72, 14
     cid = d.uid("bar")
     d.define(f'<clipPath id="{cid}"><rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="7"/></clipPath>')
-    seg, x = [f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" fill="#16153A"/>'], bx
+    seg, x = [f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" fill="#0E1A3A"/>'], bx
     for i, (name, size) in enumerate(top):
         w = bw * size / total
         seg.append(f'<rect x="{fmt(x)}" y="{by}" width="{fmt(w + .5)}" height="{bh}" fill="{LANG_COLORS[i]}">'
@@ -234,7 +234,7 @@ def placeholder(name, title, h):
     card_title(d, title.upper())
     d.add(d.text("Sincronizando com o GitHub…", W / 2, h / 2 + 14, SANS, 20, TEXT_2, "middle"))
     d.add(d.text("os dados aparecem após a primeira execução do GitHub Actions", W / 2, h / 2 + 44,
-                 MONO, 12, "#6F6E98", "middle"))
+                 MONO, 12, "#5E7499", "middle"))
     d.save(OUT / name)
 
 
