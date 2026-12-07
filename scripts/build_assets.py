@@ -79,7 +79,7 @@ PROJECTS = [
         "kicker": "LANDING PAGE",
         "name": "Marcia Garcez Seguros",
         "desc": "Site para uma corretora de planos de saúde, focado em apresentar "
-                "os serviços e converter visitantes em contatos pelo WhatsApp.",
+                "os planos e converter visitantes em contatos pelo WhatsApp.",
         "chips_label": "STACK",
         "chips": ["HTML", "CSS", "JavaScript"],
         "link": ("external", "marciagarcezseguros.com.br"),
