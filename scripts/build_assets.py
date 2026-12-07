@@ -52,8 +52,9 @@ PROJECTS = [
         "slug": "torvya",
         "kicker": "NFC · QR CODE · PLATAFORMA",
         "name": "Torvya",
-        "desc": "Projeto de tecnologia que envolve soluções com NFC e o "
-                "desenvolvimento de uma plataforma digital.",
+        "desc": "Projeto de tecnologia desenvolvido em conjunto com outra pessoa, que "
+                "envolve soluções com NFC e o desenvolvimento de uma plataforma digital.",
+        "highlight": "desenvolvido em conjunto com outra pessoa,",
         "badge": "DESENVOLVIDO EM CONJUNTO",
         "chips_label": "FOCO",
         "chips": ["NFC", "Plataforma digital"],
@@ -587,8 +588,23 @@ def project_card(index, p):
         d.add(icon("team", bx + 11, 84, 16, CYAN))
         d.add(d.text(p["badge"], bx + 33, 96, MONO_BOLD, 11, TEXT, ls=2))
     y = 134
+    words = p["desc"].split()
+    marked = set()
+    if p.get("highlight"):  # trecho destacado em ciano e negrito
+        phrase = p["highlight"].split()
+        for i in range(len(words) - len(phrase) + 1):
+            if words[i:i + len(phrase)] == phrase:
+                marked = set(range(i, i + len(phrase)))
+                break
+    idx = 0
     for line in d.wrap(p["desc"], W - x - 36, SANS_REG, 15.5)[:4]:
-        d.add(d.text(line, x, y, SANS_REG, 15.5, TEXT_2))
+        wx = x
+        for word in line.split(" "):
+            strong = idx in marked
+            idx += 1
+            font = SANS if strong else SANS_REG
+            d.add(d.text(word, wx, y, font, 15.5, CYAN if strong else TEXT_2))
+            wx += d.measure(word + " ", font, 15.5)
         y += 23
     cy = 212
     d.add(d.text(p["chips_label"], x, cy + 20, MONO, 11, "#6E86AD", ls=2))
