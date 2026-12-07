@@ -29,6 +29,11 @@ ICONS = {
         f'a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 5 4.5z"/>'
         '<path d="M12 7.2l1.05 2.6 2.6 1.05-2.6 1.05L12 14.5l-1.05-2.6-2.6-1.05 2.6-1.05z"/>'
     ),
+    # duas pessoas: trabalho em conjunto
+    "team": (
+        f'<circle {STROKE} cx="9" cy="8.5" r="3.2"/><circle {STROKE} cx="16.5" cy="9.5" r="2.6"/>'
+        f'<path {STROKE} d="M3 19.5c.7-3.2 3-5 6-5s5.3 1.8 6 5M15 14.6c2.8-.3 5 1.2 6 4.4"/>'
+    ),
     # terminal com prompt: agente de código
     "codex": (
         f'<rect {STROKE} x="2.5" y="4" width="19" height="16" rx="3"/>'

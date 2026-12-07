@@ -54,6 +54,7 @@ PROJECTS = [
         "name": "Torvya",
         "desc": "Projeto de tecnologia que envolve soluções com NFC e o "
                 "desenvolvimento de uma plataforma digital.",
+        "badge": "DESENVOLVIDO EM CONJUNTO",
         "chips_label": "FOCO",
         "chips": ["NFC", "Plataforma digital"],
         "link": ("external", "torvya.app.br"),
@@ -567,6 +568,7 @@ def project_card(index, p):
         gradient("glint", [(0, "#fff", 0), (.5, "#fff", .12), (1, "#fff", 0)]),
         '<pattern id="grid2" width="24" height="24" patternUnits="userSpaceOnUse">'
         '<path d="M24 0H0V24" stroke="#4D8DFF" stroke-opacity=".08"/></pattern>',
+        gradient("badgeFill", [(0, BLUE_2, .55), (1, NEON, .3)]),
         radial("cardGlow", [(0, BLUE_2, .35), (1, BLUE_2, 0)], cx=1, cy=0, r=.8),
     )
     d.add(d.frame(r=24, beam=index * 3))
@@ -581,6 +583,13 @@ def project_card(index, p):
     d.add(d.gradient_text(f"{index:02d}", x, 58, "gBlueNeon", MONO_BOLD, 14))
     d.add(d.text(p["kicker"], x + 32, 58, MONO_MED, 12, TEXT_2, ls=3))
     d.add(d.text(p["name"], x, 100, SANS_BOLD, 29, TEXT))
+    if p.get("badge"):
+        bx = x + d.measure(p["name"], SANS_BOLD, 29) + 16
+        bw = d.measure(p["badge"], MONO_BOLD, 11, 2) + 44
+        d.add(f'<rect x="{fmt(bx)}" y="78" width="{fmt(bw)}" height="28" rx="14" fill="url(#badgeFill)" stroke="{CYAN}" stroke-opacity=".8">'
+              f'<animate attributeName="stroke-opacity" values=".8;.3;.8" dur="2.6s" repeatCount="indefinite"/></rect>')
+        d.add(icon("team", bx + 11, 84, 16, CYAN))
+        d.add(d.text(p["badge"], bx + 33, 96, MONO_BOLD, 11, TEXT, ls=2))
     y = 134
     for line in d.wrap(p["desc"], W - x - 36, SANS_REG, 15.5)[:4]:
         d.add(d.text(line, x, y, SANS_REG, 15.5, TEXT_2))
