@@ -52,9 +52,9 @@ PROJECTS = [
         "slug": "torvya",
         "kicker": "NFC · QR CODE · PLATAFORMA",
         "name": "Torvya",
-        "desc": "Projeto de tecnologia desenvolvido em conjunto com outra pessoa, que "
-                "envolve soluções com NFC e o desenvolvimento de uma plataforma digital.",
-        "highlight": "desenvolvido em conjunto com outra pessoa,",
+        "desc": "Empreendimento próprio, criado e desenvolvido em conjunto com outra "
+                "pessoa: um projeto de tecnologia com soluções em NFC e uma plataforma digital.",
+        "highlight": "Empreendimento próprio, criado e desenvolvido em conjunto com outra pessoa:",
         "badge": "DESENVOLVIDO EM CONJUNTO",
         "chips_label": "FOCO",
         "chips": ["NFC", "Plataforma digital"],
