@@ -19,7 +19,7 @@ import urllib.request
 from pathlib import Path
 
 from svgkit import (
-    BG, BLUE, CYAN, LINE, MONO, MONO_BOLD, MONO_MED, PURPLE, PURPLE_DEEP, SANS, SANS_BOLD,
+    BG, BLUE, CYAN, LINE, MAGENTA, MONO, MONO_BOLD, MONO_MED, PURPLE, PURPLE_DEEP, SANS, SANS_BOLD,
     SANS_REG, TEXT, TEXT_2, Doc, fmt, gradient, radial,
 )
 
@@ -136,7 +136,7 @@ def stamp(now):
 
 
 def stats_card(s, now):
-    d = Doc(W, 230, "Estatísticas do GitHub de Felipe Alves",
+    d = Doc(W, 196, "Estatísticas do GitHub de Felipe Alves",
             f"{s['total']} contribuições em 12 meses, sequência atual de {s['current']} dias, "
             f"maior sequência de {s['longest']} dias, {s['repos']} repositórios públicos.")
     base(d)
@@ -150,12 +150,12 @@ def stats_card(s, now):
     tw, gap = (W - 64 - 3 * 16) / 4, 16
     for i, (value, label) in enumerate(kpis):
         x = 32 + i * (tw + gap)
-        d.add(f'<rect x="{fmt(x)}" y="70" width="{fmt(tw)}" height="128" rx="16" fill="#FFFFFF" '
+        d.add(f'<rect x="{fmt(x)}" y="64" width="{fmt(tw)}" height="104" rx="16" fill="#FFFFFF" '
               f'fill-opacity=".025" stroke="#FFFFFF" stroke-opacity=".07"/>')
-        d.add(d.gradient_text(value, x + 22, 140, "gNum", SANS_BOLD, 46))
-        d.add(d.text(label.upper(), x + 22, 176, MONO, 11, TEXT_2, ls=1.5))
+        d.add(d.gradient_text(value, x + 22, 122, "gNum", SANS_BOLD, 40))
+        d.add(d.text(label.upper(), x + 22, 152, MONO, 10.5, TEXT_2, ls=1.5))
         if i == 1 and s["current"]:
-            d.add(f'<circle cx="{fmt(x + tw - 24)}" cy="94" r="4" fill="{CYAN}">'
+            d.add(f'<circle cx="{fmt(x + tw - 24)}" cy="84" r="4" fill="{MAGENTA}">'
                   f'<animate attributeName="opacity" values="1;.25;1" dur="2s" repeatCount="indefinite"/></circle>')
     return d
 
@@ -240,7 +240,7 @@ def placeholder(name, title, h):
 
 def main():
     if "--placeholder" in sys.argv:
-        placeholder("stats.svg", "GitHub Stats", 230)
+        placeholder("stats.svg", "GitHub Stats", 196)
         placeholder("contributions.svg", "Contribution Graph", 280)
         placeholder("languages.svg", "Top Languages", 184)
         print("placeholders gerados")

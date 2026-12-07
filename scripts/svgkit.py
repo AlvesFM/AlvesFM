@@ -19,6 +19,7 @@ PURPLE_DEEP = "#5426B8"
 PURPLE = "#8B5CF6"
 BLUE = "#405BFF"
 CYAN = "#36C8FF"
+MAGENTA = "#FF36B5"  # só em pequenos detalhes
 TEXT = "#E8E9FF"
 TEXT_2 = "#A5A5C0"
 LINE = "#25234A"

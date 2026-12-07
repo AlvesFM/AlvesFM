@@ -12,7 +12,7 @@ from pathlib import Path
 
 from icons import icon
 from svgkit import (
-    BG, BLUE, CYAN, LINE, MONO, MONO_BOLD, MONO_MED, PURPLE, PURPLE_DEEP, SANS, SANS_BLACK,
+    BG, BLUE, CYAN, LINE, MAGENTA, MONO, MONO_BOLD, MONO_MED, PURPLE, PURPLE_DEEP, SANS, SANS_BLACK,
     SANS_BOLD, SANS_REG, TEXT, TEXT_2, Doc, fmt, gradient, radial,
 )
 
@@ -22,16 +22,16 @@ W = 1000
 
 # ── Conteúdo ────────────────────────────────────────────────────────
 NAME = "Felipe Alves"
-STUDENT = "ESTUDANTE DE ADS"
-STUDENT_LONG = "Estudante de ADS"
+STUDENT = "SYSTEMS ANALYSIS & DEVELOPMENT STUDENT"
+STUDENT_LONG = "Systems Analysis & Development Student"
 ROLE = "AI-Assisted Developer"
 ROLE_2 = "Technology Enthusiast"
 TAGLINE = "Building beyond limits."
-NAME_SIZE = 82
+NAME_SIZE = 70
 INTERESTS = ["WEB", "AI", "AUTOMATION", "TECH"]
 
 ABOUT = [
-    "Estudante de Análise e Desenvolvimento de Sistemas.",
+    "Systems Analysis and Development student.",
     "Desenvolvo sites para clientes de diferentes segmentos,",
     "com ferramentas de Inteligência Artificial no processo.",
     "Cuido do planejamento, do design e da implementação.",
@@ -137,8 +137,8 @@ def save(d, name):
 
 # ── 1. Cabeçalho ────────────────────────────────────────────────────
 def header():
-    H = 440
-    d = Doc(W, H, NAME, f"Estudante de Análise e Desenvolvimento de Sistemas. {ROLE} | {ROLE_2}. {TAGLINE}")
+    H = 360
+    d = Doc(W, H, NAME, f"Systems Analysis and Development Student. {ROLE} | {ROLE_2}. {TAGLINE}")
     brand_gradients(d)
     d.define(
         radial("orbP", [(0, PURPLE_DEEP, .75), (.55, PURPLE_DEEP, .18), (1, PURPLE_DEEP, 0)]),
@@ -148,8 +148,8 @@ def header():
         radial("gridFade", [(0, "#fff", 1), (.7, "#fff", .35), (1, "#fff", 0)], cx=.7, cy=.45, r=.75),
         '<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">'
         '<path d="M32 0H0V32" stroke="#8B8BFF" stroke-opacity=".09" stroke-width="1"/></pattern>',
-        '<mask id="gridMask"><rect width="1000" height="440" fill="url(#gridFade)"/></mask>',
-        '<clipPath id="card"><rect width="1000" height="440" rx="26"/></clipPath>',
+        '<mask id="gridMask"><rect width="1000" height="360" fill="url(#gridFade)"/></mask>',
+        '<clipPath id="card"><rect width="1000" height="360" rx="24"/></clipPath>',
         gradient("scan", [(0, CYAN, 0), (.5, CYAN, .5), (1, CYAN, 0)]),
         gradient("shine", [(0, "#fff", 0), (.5, "#fff", .85), (1, "#fff", 0)]),
         gradient("chipFill", [(0, PURPLE_DEEP, .75), (1, BLUE, .45)]),
@@ -161,14 +161,14 @@ def header():
         f'<rect width="{W}" height="{H}" fill="{BG}"/>',
         '<g><ellipse cx="230" cy="70" rx="420" ry="300" fill="url(#orbP)"/>'
         '<animateTransform attributeName="transform" type="translate" values="0 0;40 25;0 0" dur="18s" repeatCount="indefinite"/></g>',
-        '<g><ellipse cx="800" cy="330" rx="380" ry="280" fill="url(#orbB)"/>'
+        '<g><ellipse cx="800" cy="280" rx="380" ry="260" fill="url(#orbB)"/>'
         '<animateTransform attributeName="transform" type="translate" values="0 0;-35 -20;0 0" dur="22s" repeatCount="indefinite"/></g>',
         '<ellipse cx="930" cy="60" rx="180" ry="140" fill="url(#orbC)" opacity=".7"/>',
         f'<rect width="{W}" height="{H}" fill="url(#grid)" mask="url(#gridMask)"/>',
     ]
 
     # Núcleo de IA: anéis, rede neural e partículas de sinal
-    cx, cy = 790, 220
+    cx, cy = 800, 180
     core = [
         f'<circle cx="{cx}" cy="{cy}" r="168" stroke="{PURPLE}" stroke-opacity=".14"/>',
         f'<g><circle cx="{cx}" cy="{cy}" r="150" stroke="{PURPLE}" stroke-opacity=".45" stroke-dasharray="2 10"/>'
@@ -201,7 +201,7 @@ def header():
         net.append(f'<path d="M{x1:.1f} {y1:.1f}L{cx} {cy}" stroke-opacity=".3" stroke-dasharray="2 4"/>')
     net.append("</g>")
     for i, (x, y) in enumerate(nodes):
-        color = CYAN if i % 5 == 0 else (BLUE if i % 2 else PURPLE)
+        color = MAGENTA if i in (7, 13) else (CYAN if i % 5 == 0 else (BLUE if i % 2 else PURPLE))
         r = 3.6 if i % 5 == 0 else 2.6
         net.append(
             f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{color}">'
@@ -230,52 +230,53 @@ def header():
     shine = d.uid("m")
     d.define(
         f'<mask id="{shine}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">'
-        + d.text(NAME, x0 - 3, 206, SANS_BLACK, NAME_SIZE, "#fff", ls=1) + "</mask>"
+        + d.text(NAME, x0 - 3, 166, SANS_BLACK, NAME_SIZE, "#fff", ls=1) + "</mask>"
     )
     brand_w = d.measure(NAME, SANS_BLACK, NAME_SIZE, 1)
     text = [
         # destaque: estudante de ADS
-        f'<rect x="{x0}" y="76" width="{fmt(d.measure(STUDENT, MONO_BOLD, 15, 4) + 54)}" height="38" rx="19" '
+        f'<rect x="{x0}" y="56" width="{fmt(d.measure(STUDENT, MONO_BOLD, 14, 4) + 50)}" height="34" rx="17" '
         f'fill="url(#chipFill)" stroke="{CYAN}" stroke-opacity=".7"/>',
-        f'<circle cx="{x0 + 21}" cy="95" r="5" fill="{CYAN}"><animate attributeName="opacity" values="1;.35;1" dur="2.4s" repeatCount="indefinite"/></circle>',
-        d.text(STUDENT, x0 + 36, 100.5, MONO_BOLD, 15, TEXT, ls=4),
+        f'<circle cx="{x0 + 19}" cy="73" r="4.5" fill="{CYAN}"><animate attributeName="opacity" values="1;.35;1" dur="2.4s" repeatCount="indefinite"/></circle>',
+        d.text(STUDENT, x0 + 33, 78, MONO_BOLD, 14, TEXT, ls=4),
         # wordmark com reflexo passando
-        f'<rect x="{x0 - 8}" y="110" width="{fmt(brand_w + 16)}" height="130" fill="url(#gBrand)" mask="url(#{shine})"/>',
-        f'<g mask="url(#{shine})"><rect x="-160" y="110" width="140" height="130" fill="url(#shine)" opacity=".55" transform="skewX(-18)">'
+        f'<rect x="{x0 - 8}" y="92" width="{fmt(brand_w + 16)}" height="96" fill="url(#gBrand)" mask="url(#{shine})"/>',
+        f'<g mask="url(#{shine})"><rect x="-160" y="92" width="140" height="96" fill="url(#shine)" opacity=".55" transform="skewX(-18)">'
         f'<animate attributeName="x" values="-200;-200;{fmt(brand_w + 200)}" keyTimes="0;.6;1" dur="7s" repeatCount="indefinite"/></rect></g>',
         # cargo
-        f'<rect x="{x0}" y="252" width="3" height="58" rx="1.5" fill="url(#gPurpleBlue)"/>',
-        d.text(ROLE, x0 + 20, 276, SANS, 27, TEXT),
-        d.text(ROLE_2, x0 + 20, 306, SANS_REG, 20, TEXT_2),
+        f'<rect x="{x0}" y="190" width="3" height="50" rx="1.5" fill="url(#gPurpleBlue)"/>',
+        d.text(ROLE, x0 + 18, 210, SANS, 23, TEXT),
+        d.text(ROLE_2, x0 + 18, 236, SANS_REG, 17, TEXT_2),
     ]
     # frase de impacto digitada
-    tag_x, tag_y = x0 + 26, 366
-    cid, end = typing_clip(d, tag_x, tag_y, 24, TAGLINE, MONO_MED, 22, begin=1.0, cps=16)
-    caret_x = tag_x + d.measure(TAGLINE, MONO_MED, 22) + 4
+    tag_x, tag_y = x0 + 24, 290
+    cid, end = typing_clip(d, tag_x, tag_y, 22, TAGLINE, MONO_MED, 20, begin=1.0, cps=16)
+    caret_x = tag_x + d.measure(TAGLINE, MONO_MED, 20) + 4
     text += [
-        d.text(">", x0, tag_y, MONO_BOLD, 22, CYAN),
-        f'<g clip-path="url(#{cid})">{d.text(TAGLINE, tag_x, tag_y, MONO_MED, 22, "#C9C2FF")}</g>',
-        f'<rect x="{fmt(caret_x)}" y="{tag_y - 20}" width="11" height="24" fill="{CYAN}">'
+        d.text(">", x0, tag_y, MONO_BOLD, 20, CYAN),
+        f'<g clip-path="url(#{cid})">{d.text(TAGLINE, tag_x, tag_y, MONO_MED, 20, "#C9C2FF")}</g>',
+        f'<rect x="{fmt(caret_x)}" y="{tag_y - 18}" width="10" height="22" fill="{CYAN}">'
         f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.5;.5;1" dur="1.05s" repeatCount="indefinite"/></rect>',
     ]
     # rodapé tipo HUD
     hud_x = x0
     for i, word in enumerate(INTERESTS):
         if i:
-            text.append(diamond(hud_x, 404.5, 2.5, PURPLE))
+            text.append(diamond(hud_x, 324.5, 2.5, PURPLE))
             hud_x += 14
-        text.append(d.text(word, hud_x, 409, MONO, 12, TEXT_2, ls=3))
-        hud_x += d.measure(word, MONO, 12, 3) + 14
+        text.append(d.text(word, hud_x, 329, MONO, 11.5, TEXT_2, ls=3))
+        hud_x += d.measure(word, MONO, 11.5, 3) + 14
 
     # cantos de HUD, linha de varredura e borda
     corners = []
-    for (x, y, sx, sy) in [(22, 22, 1, 1), (978, 22, -1, 1), (22, 418, 1, -1), (978, 418, -1, -1)]:
+    for (x, y, sx, sy) in [(20, 20, 1, 1), (980, 20, -1, 1), (20, H - 20, 1, -1), (980, H - 20, -1, -1)]:
         corners.append(f'<path d="M{x} {y + 18 * sy}V{y}H{x + 18 * sx}" stroke="{PURPLE}" stroke-width="1.5" stroke-opacity=".8"/>')
     scan = ('<rect x="0" y="-4" width="1000" height="2" fill="url(#scan)" opacity=".35">'
-            '<animate attributeName="y" values="-10;450" dur="7s" repeatCount="indefinite"/></rect>')
-    border = f'<rect x=".5" y=".5" width="999" height="439" rx="26" stroke="url(#edge)"/>'
+            '<animate attributeName="y" values="-10;370" dur="7s" repeatCount="indefinite"/></rect>')
+    border = f'<rect x=".5" y=".5" width="999" height="{H - 1}" rx="24" stroke="url(#edge)"/>'
 
-    d.add('<g clip-path="url(#card)">', *bg, *core, *net, *text, *corners, scan, "</g>", border)
+    zoom = f'<g transform="translate({cx} {cy}) scale(.8) translate({-cx} {-cy})">'
+    d.add('<g clip-path="url(#card)">', *bg, zoom, *core, *net, "</g>", *text, *corners, scan, "</g>", border)
     save(d, "header.svg")
 
 
@@ -289,7 +290,7 @@ def divider():
         '<rect x="540" y="17.5" width="420" height="1" fill="url(#gLine)" transform="rotate(180 750 18)"/>',
         f'<g transform="rotate(45 500 18)"><rect x="492" y="10" width="16" height="16" stroke="{PURPLE}" stroke-opacity=".8"/></g>',
         diamond(500, 18, 4, CYAN),
-        diamond(476, 18, 2.5, PURPLE), diamond(524, 18, 2.5, BLUE),
+        diamond(476, 18, 2.5, MAGENTA), diamond(524, 18, 2.5, BLUE),
         '<circle cy="18" r="7" fill="url(#dot)"><animate attributeName="cx" values="40;460" dur="4s" repeatCount="indefinite"/>'
         '<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.85;1" dur="4s" repeatCount="indefinite"/></circle>',
         '<circle cy="18" r="7" fill="url(#dot)"><animate attributeName="cx" values="960;540" dur="4s" repeatCount="indefinite"/>'
@@ -319,30 +320,30 @@ def section_titles():
 
 # ── 3. Terminal "sobre mim" ─────────────────────────────────────────
 def terminal():
-    size, lh, x0 = 22, 37, 40
+    size, lh, x0 = 20, 32, 40
     lines = []  # (tipo, conteúdo)
     lines += [("cmd", "whoami"), ("out_bold", f"{NAME}  ·  {STUDENT_LONG}"), ("gap", "")]
     lines += [("cmd", "cat sobre.md")] + [("out", t) for t in ABOUT] + [("gap", "")]
     lines += [("cmd", "ls interesses/"), ("dirs", FOLDERS), ("gap", "")]
     lines += [("cmd", "echo $STATUS"), ("status", STATUS)]
-    H = 72 + 28 + sum(14 if k == "gap" else lh for k, _ in lines) + 26
+    H = 58 + 30 + sum(12 if k == "gap" else lh for k, _ in lines) + 20
     d = Doc(W, H, "Terminal: sobre Felipe Alves", " ".join(ABOUT))
     brand_gradients(d)
     d.add(d.frame(r=20))
     # barra de título
     d.add(
-        f'<path d="M1 64H999" stroke="{LINE}"/>',
-        f'<circle cx="34" cy="33" r="6.5" fill="{PURPLE}"/><circle cx="56" cy="33" r="6.5" fill="{BLUE}"/>'
-        f'<circle cx="78" cy="33" r="6.5" fill="{CYAN}"/>',
-        d.text("felipe@portfolio: ~", 500, 38, MONO_MED, 14, TEXT_2, "middle", ls=1),
-        d.text("zsh", 960, 38, MONO, 13, "#5F5E86", "end"),
+        f'<path d="M1 54H999" stroke="{LINE}"/>',
+        f'<circle cx="32" cy="27" r="6" fill="{PURPLE}"/><circle cx="52" cy="27" r="6" fill="{BLUE}"/>'
+        f'<circle cx="72" cy="27" r="6" fill="{CYAN}"/>',
+        d.text("felipe@portfolio: ~", 500, 32, MONO_MED, 14, TEXT_2, "middle", ls=1),
+        d.text("zsh", 960, 32, MONO, 13, "#5F5E86", "end"),
     )
     prompt = "felipe"
     pw = d.measure(prompt, MONO_BOLD, size)
-    y, t = 72 + 34, .5
+    y, t = 58 + 34, .5
     for kind, content in lines:
         if kind == "gap":
-            y += 14
+            y += 12
             continue
         if kind == "cmd":
             cmd_x = x0 + pw + d.measure(" ~ $ ", MONO, size)
@@ -382,16 +383,16 @@ def terminal():
 
 # ── 4. Ferramentas ──────────────────────────────────────────────────
 def tool_tile(d, x, y, w, h, key, name, sub=None, delay=0.0, big=False):
-    s = 30 if big else 26
-    box = 56 if big else 50
+    s = 24 if big else 22
+    box = 44 if big else 42
     parts = [
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16" fill="#FFFFFF" fill-opacity=".025" stroke="#FFFFFF" stroke-opacity=".07"/>',
-        f'<rect x="{x + 18}" y="{y + 18}" width="{box}" height="{box}" rx="14" fill="url(#tileFill)" stroke="url(#tileEdge)"/>',
-        icon(key, x + 18 + (box - s) / 2, y + 18 + (box - s) / 2, s, TEXT),
-        d.text(name, x + 18, y + h - (40 if sub else 24), SANS, 21 if big else 19, TEXT),
+        f'<rect x="{x + 18}" y="{y + 16}" width="{box}" height="{box}" rx="14" fill="url(#tileFill)" stroke="url(#tileEdge)"/>',
+        icon(key, x + 18 + (box - s) / 2, y + 16 + (box - s) / 2, s, TEXT),
+        d.text(name, x + 18, y + h - (36 if sub else 22), SANS, 19 if big else 18, TEXT),
     ]
     if sub:
-        parts.append(d.text(sub.upper(), x + 18, y + h - 18, MONO, 11, TEXT_2, ls=2))
+        parts.append(d.text(sub.upper(), x + 18, y + h - 16, MONO, 10.5, TEXT_2, ls=2))
     parts.append(
         f'<rect x="{x + .5}" y="{y + .5}" width="{w - 1}" height="{h - 1}" rx="16" stroke="url(#gBrand)" opacity="0">'
         f'<animate attributeName="opacity" values="0;.9;0" dur="2.4s" begin="{delay:.1f}s;{delay + 9.6:.1f}s" repeatCount="indefinite"/></rect>'
@@ -400,7 +401,7 @@ def tool_tile(d, x, y, w, h, key, name, sub=None, delay=0.0, big=False):
 
 
 def stack():
-    H = 520
+    H = 444
     d = Doc(W, H, "IA e tecnologias que Felipe utiliza",
             "Claude, ChatGPT, Codex, Google Antigravity, Python, SQL, Git, GitHub, Power BI e Excel.")
     brand_gradients(d)
@@ -410,26 +411,26 @@ def stack():
         radial("aiGlow", [(0, PURPLE_DEEP, .45), (1, PURPLE_DEEP, 0)], cx=.15, cy=0, r=.9),
     )
     # cartão de IA em destaque
-    d.add(d.frame(0, 0, W, 252, r=22))
-    d.add(f'<rect x="1" y="1" width="998" height="250" rx="22" fill="url(#aiGlow)"/>')
+    d.add(d.frame(0, 0, W, 214, r=22))
+    d.add(f'<rect x="1" y="1" width="998" height="212" rx="22" fill="url(#aiGlow)"/>')
     d.add(
-        diamond(36, 40, 5, CYAN),
-        d.text("AI · COPILOTS", 52, 45, MONO_MED, 13, TEXT_2, ls=3),
-        d.text("Inteligência Artificial", 964, 45, SANS, 15, "#8E8DB8", "end"),
+        diamond(34, 36, 4.5, CYAN),
+        d.text("AI · COPILOTS", 48, 40.5, MONO_MED, 13, TEXT_2, ls=3),
+        d.text("Inteligência Artificial", 966, 41, SANS, 15, "#8E8DB8", "end"),
     )
     tw, gap = (W - 64 - 3 * 18) / 4, 18
     for i, (key, name, vendor) in enumerate(AI_TOOLS):
-        d.add(tool_tile(d, 32 + i * (tw + gap), 72, tw, 152, key, name, vendor, delay=i * 2.4, big=True))
+        d.add(tool_tile(d, 32 + i * (tw + gap), 62, tw, 126, key, name, vendor, delay=i * 2.4, big=True))
     # três grupos
-    cw, cg, top = (W - 2 * 20) / 3, 20, 272
+    cw, cg, top = (W - 2 * 20) / 3, 20, 232
     for gi, (label, tools) in enumerate(GROUPS):
         x = gi * (cw + cg)
         d.add(d.frame(x, top, cw, H - top, r=22))
-        d.add(diamond(x + 30, top + 38, 4, BLUE if gi != 1 else PURPLE))
-        d.add(d.text(label, x + 44, top + 43, MONO_MED, 12, TEXT_2, ls=2))
+        d.add(diamond(x + 30, top + 34, 4, BLUE if gi != 1 else PURPLE))
+        d.add(d.text(label, x + 44, top + 39, MONO_MED, 12, TEXT_2, ls=2))
         iw = (cw - 48 - 14) / 2
         for ti, (key, name) in enumerate(tools):
-            d.add(tool_tile(d, x + 24 + ti * (iw + 14), top + 66, iw, 156, key, name, delay=1.2 + gi * 2.4 + ti * .6))
+            d.add(tool_tile(d, x + 24 + ti * (iw + 14), top + 56, iw, 132, key, name, delay=1.2 + gi * 2.4 + ti * .6))
     save(d, "stack.svg")
 
 
@@ -443,19 +444,19 @@ def chip(d, x, y, label, strong=False):
 
 def nfc_visual(d, x, y, w, h):
     """Arte do Torvya: a plaquinha NFC oficial (master Universal) emitindo sinal."""
-    size = 224
-    px, py = x + 56, y + (h - size) / 2
+    size = 186
+    px, py = x + 52, y + (h - size) / 2
     cx, cy = px + size / 2, py + size / 2
     data = base64.b64encode((ASSETS / "projects/torvya-placa.png").read_bytes()).decode()
     d.define(radial("torvGlow", [(0, BLUE, .55), (.5, PURPLE_DEEP, .25), (1, PURPLE_DEEP, 0)]))
     parts = [
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16" fill="#0C0B22"/>',
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16" fill="url(#grid2)"/>',
-        f'<ellipse cx="{cx + 20}" cy="{cy + 6}" rx="190" ry="130" fill="url(#torvGlow)"/>',
+        f'<ellipse cx="{cx + 20}" cy="{cy + 6}" rx="170" ry="110" fill="url(#torvGlow)"/>',
     ]
     wx = px + size + 18
     for i in range(4):
-        r = 26 + i * 22
+        r = 22 + i * 19
         parts.append(
             f'<path d="M{wx + r * .35:.1f} {cy - r * .8:.1f} A{r} {r} 0 0 1 {wx + r * .35:.1f} {cy + r * .8:.1f}" '
             f'stroke="{CYAN if i % 2 else PURPLE}" stroke-width="3" stroke-linecap="round" opacity=".2">'
@@ -495,7 +496,7 @@ def preview(d, x, y, w, h, image, url):
 
 
 def project_card(index, p):
-    H = 330
+    H = 290
     d = Doc(W, H, f"Projeto: {p['name']}", p["desc"])
     brand_gradients(d)
     d.define(
@@ -505,22 +506,22 @@ def project_card(index, p):
         radial("cardGlow", [(0, PURPLE_DEEP, .35), (1, PURPLE_DEEP, 0)], cx=1, cy=0, r=.8),
     )
     d.add(d.frame(r=24))
-    d.add(f'<rect x="1" y="1" width="998" height="328" rx="24" fill="url(#cardGlow)"/>')
-    px, py, pw, ph = 26, 26, 420, 278
+    d.add(f'<rect x="1" y="1" width="998" height="288" rx="24" fill="url(#cardGlow)"/>')
+    px, py, pw, ph = 24, 24, 384, 242
     if p["image"]:
         d.add(preview(d, px, py, pw, ph, p["image"], p["url_bar"]))
     else:
         d.add(nfc_visual(d, px, py, pw, ph))
     # coluna de texto
-    x = 488
-    d.add(d.gradient_text(f"{index:02d}", x, 66, "gPurpleBlue", MONO_BOLD, 15))
-    d.add(d.text(p["kicker"], x + 34, 66, MONO_MED, 13, TEXT_2, ls=3))
-    d.add(d.text(p["name"], x, 112, SANS_BOLD, 33, TEXT))
-    y = 150
-    for line in d.wrap(p["desc"], W - x - 36, SANS_REG, 16.5)[:4]:
-        d.add(d.text(line, x, y, SANS_REG, 16.5, TEXT_2))
-        y += 26
-    cy = 246
+    x = 444
+    d.add(d.gradient_text(f"{index:02d}", x, 58, "gPurpleBlue", MONO_BOLD, 14))
+    d.add(d.text(p["kicker"], x + 32, 58, MONO_MED, 12, TEXT_2, ls=3))
+    d.add(d.text(p["name"], x, 100, SANS_BOLD, 29, TEXT))
+    y = 134
+    for line in d.wrap(p["desc"], W - x - 36, SANS_REG, 15.5)[:4]:
+        d.add(d.text(line, x, y, SANS_REG, 15.5, TEXT_2))
+        y += 23
+    cy = 212
     d.add(d.text(p["chips_label"], x, cy + 20, MONO, 11, "#7C7BA6", ls=2))
     cx = x + d.measure(p["chips_label"], MONO, 11, 2) + 14
     for label in p["chips"]:
@@ -529,9 +530,9 @@ def project_card(index, p):
         cx += w + 8
     kind, text = p["link"]
     color = TEXT_2 if kind == "lock" else "#9DB0FF"
-    d.add(f'<path d="M{x} 293H{W - 36}" stroke="{LINE}"/>')
-    d.add(icon(kind, x, 301, 15, CYAN if kind != "lock" else TEXT_2))
-    d.add(d.text(text, x + 24, 313, MONO_MED, 14, color))
+    d.add(f'<path d="M{x} 256H{W - 36}" stroke="{LINE}"/>')
+    d.add(icon(kind, x, 263, 14, CYAN if kind != "lock" else TEXT_2))
+    d.add(d.text(text, x + 22, 275, MONO_MED, 13, color))
     save(d, f"projects/{p['slug']}.svg")
 
 
@@ -554,28 +555,28 @@ def button(name, label, ico, primary=False):
 
 # ── 7. Rodapé ───────────────────────────────────────────────────────
 def footer():
-    H = 230
+    H = 190
     d = Doc(W, H, f"{NAME} · {TAGLINE}")
     brand_gradients(d)
     d.define(radial("fGlow", [(0, PURPLE_DEEP, .55), (1, PURPLE_DEEP, 0)]),
-             '<clipPath id="fc"><rect width="1000" height="230" rx="26"/></clipPath>')
+             '<clipPath id="fc"><rect width="1000" height="190" rx="24"/></clipPath>')
     waves = []
     for i in range(5):
-        amp, yb = 14 + i * 5, 168 + i * 8
+        amp, yb = 12 + i * 4, 140 + i * 7
         path = (f"M-40 {yb} C 160 {yb - amp}, 300 {yb + amp}, 500 {yb} S 840 {yb - amp}, 1040 {yb}")
         waves.append(
-            f'<path d="{path}" stroke="{[PURPLE, BLUE, CYAN, PURPLE, BLUE][i]}" stroke-opacity="{.5 - i * .07:.2f}" '
+            f'<path d="{path}" stroke="{[PURPLE, BLUE, CYAN, MAGENTA, BLUE][i]}" stroke-opacity="{.5 - i * .07:.2f}" '
             f'stroke-dasharray="6 10"><animate attributeName="stroke-dashoffset" values="0;-160" dur="{6 + i}s" repeatCount="indefinite"/></path>'
         )
     d.add(
         '<g clip-path="url(#fc)">',
         f'<rect width="{W}" height="{H}" fill="{BG}"/>',
-        '<ellipse cx="500" cy="230" rx="480" ry="160" fill="url(#fGlow)"/>',
+        '<ellipse cx="500" cy="190" rx="480" ry="140" fill="url(#fGlow)"/>',
         *waves,
         "</g>",
-        f'<rect x=".5" y=".5" width="999" height="229" rx="26" stroke="url(#gPurpleBlue)" stroke-opacity=".5"/>',
-        d.gradient_text(TAGLINE, 500, 88, "gBrand", SANS_BOLD, 34, "middle"),
-        d.text(f"{NAME.upper()}  ·  {STUDENT}", 500, 124, MONO_MED, 13, TEXT_2, "middle", ls=4),
+        f'<rect x=".5" y=".5" width="999" height="189" rx="24" stroke="url(#gPurpleBlue)" stroke-opacity=".5"/>',
+        d.gradient_text(TAGLINE, 500, 74, "gBrand", SANS_BOLD, 30, "middle"),
+        d.text(f"{NAME.upper()}  ·  {STUDENT}", 500, 106, MONO_MED, 12, TEXT_2, "middle", ls=4),
     )
     save(d, "footer.svg")
 

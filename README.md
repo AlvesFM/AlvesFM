@@ -6,7 +6,7 @@
 
 <div align="center">
 
-<img src="./assets/header.svg" width="100%" alt="Felipe Alves · Estudante de Análise e Desenvolvimento de Sistemas · AI-Assisted Developer | Technology Enthusiast · Building beyond limits." />
+<img src="./assets/header.svg" width="100%" alt="Felipe Alves · Systems Analysis and Development Student · AI-Assisted Developer | Technology Enthusiast · Building beyond limits." />
 
 <br />
 
@@ -23,7 +23,7 @@
 <a id="sobre"></a>
 <img src="./assets/sections/01-sobre.svg" width="100%" alt="01 · Sobre mim" />
 
-<img src="./assets/terminal.svg" width="100%" alt="Felipe Alves, estudante de ADS. Estudante de Análise e Desenvolvimento de Sistemas. Desenvolvo sites para clientes de diferentes segmentos, com ferramentas de Inteligência Artificial no processo. Cuido do planejamento, do design e da implementação. Interesses: desenvolvimento web, inteligência artificial, automação e tecnologia. Aprimorando meus conhecimentos todos os dias." />
+<img src="./assets/terminal.svg" width="100%" alt="Felipe Alves, Systems Analysis and Development Student. Desenvolvo sites para clientes de diferentes segmentos, com ferramentas de Inteligência Artificial no processo. Cuido do planejamento, do design e da implementação. Interesses: desenvolvimento web, inteligência artificial, automação e tecnologia. Aprimorando meus conhecimentos todos os dias." />
 
 <p align="center"><img src="./assets/divider.svg" width="100%" alt="" /></p>
 
