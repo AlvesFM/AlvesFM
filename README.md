@@ -1,16 +1,91 @@
-## Hi there 👋
+<!--
+  ALVESFM · Perfil do GitHub
+  Os gráficos ficam em assets/ e são gerados por scripts/ (veja scripts/README.md).
+  As estatísticas em assets/generated/ são atualizadas todo dia pelo GitHub Actions.
+-->
+
+<div align="center">
+
+<img src="./assets/header.svg" width="100%" alt="ALVESFM · Felipe Alves · AI-Assisted Developer | Technology Enthusiast · Building beyond limits." />
+
+<br />
+
+<a href="https://github.com/AlvesFM"><img src="./assets/buttons/github.svg" height="46" alt="GitHub · AlvesFM" /></a>
+&nbsp;
+<a href="#projetos"><img src="./assets/buttons/projetos.svg" height="46" alt="Ver projetos" /></a>
+
+</div>
+
+<br />
+
+<a id="sobre"></a>
+<img src="./assets/sections/01-sobre.svg" width="100%" alt="01 · Sobre mim" />
+
+<img src="./assets/terminal.svg" width="100%" alt="Felipe Alves · ALVESFM. Estudante de Análise e Desenvolvimento de Sistemas. Desenvolvo sites para clientes de diferentes segmentos, com ferramentas de Inteligência Artificial no processo. Cuido do planejamento, do design e da implementação. Interesses: desenvolvimento web, inteligência artificial, automação e tecnologia. Aprimorando meus conhecimentos todos os dias." />
+
+<p align="center"><img src="./assets/divider.svg" width="100%" alt="" /></p>
+
+<a id="stack"></a>
+<img src="./assets/sections/02-stack.svg" width="100%" alt="02 · IA & Tecnologias" />
+
+<img src="./assets/stack.svg" width="100%" alt="Inteligência Artificial: Claude, ChatGPT, Gemini e Google Antigravity. Linguagens e dados: Python e SQL. Versionamento: Git e GitHub. Análise de dados: Power BI e Excel." />
+
+<p align="center"><img src="./assets/divider.svg" width="100%" alt="" /></p>
+
+<a id="projetos"></a>
+<img src="./assets/sections/03-projetos.svg" width="100%" alt="03 · Projetos em destaque" />
+
+<img src="./assets/projects/torvya.svg" width="100%" alt="Torvya: projeto de tecnologia que envolve soluções com NFC e o desenvolvimento de uma plataforma digital. Repositório privado." />
+
+<br />
+
+<a href="https://xn--cardosoprmoldadosdf-jzb.com.br/"><img src="./assets/projects/cardoso.svg" width="100%" alt="Cardoso Pré-Moldados: site institucional para uma empresa de pré-moldados, feito com HTML, CSS e JavaScript e publicado na Vercel." /></a>
+
+<p align="center">
+  <a href="https://xn--cardosoprmoldadosdf-jzb.com.br/"><img src="./assets/buttons/site.svg" height="46" alt="Visitar site da Cardoso Pré-Moldados" /></a>
+  &nbsp;
+  <a href="https://github.com/AlvesFM/cardoso-pre-moldados"><img src="./assets/buttons/codigo.svg" height="46" alt="Ver código da Cardoso Pré-Moldados" /></a>
+</p>
+
+<a href="https://www.marciagarcezseguros.com.br/"><img src="./assets/projects/marcia-garcez.svg" width="100%" alt="Marcia Garcez Seguros: site para uma corretora de planos de saúde, focado em converter visitantes em contatos pelo WhatsApp. Feito com HTML, CSS e JavaScript." /></a>
+
+<p align="center">
+  <a href="https://www.marciagarcezseguros.com.br/"><img src="./assets/buttons/site.svg" height="46" alt="Visitar site da Marcia Garcez Seguros" /></a>
+  &nbsp;
+  <a href="https://github.com/AlvesFM/medsenior-marcia-garcez"><img src="./assets/buttons/codigo.svg" height="46" alt="Ver código da Marcia Garcez Seguros" /></a>
+</p>
+
+<p align="center"><img src="./assets/divider.svg" width="100%" alt="" /></p>
+
+<a id="estatisticas"></a>
+<img src="./assets/sections/04-estatisticas.svg" width="100%" alt="04 · Estatísticas no GitHub" />
+
+<img src="./assets/generated/stats.svg" width="100%" alt="Estatísticas do GitHub de AlvesFM: contribuições, sequência atual, maior sequência e repositórios públicos." />
+
+<img src="./assets/generated/contributions.svg" width="100%" alt="Gráfico de contribuições de AlvesFM nos últimos 12 meses." />
+
+<img src="./assets/generated/languages.svg" width="100%" alt="Linguagens mais usadas nos repositórios públicos de AlvesFM." />
+
+<p align="center"><sub>Dados reais da API do GitHub, atualizados todos os dias por um workflow próprio, sem serviços de terceiros.</sub></p>
+
+<p align="center"><img src="./assets/divider.svg" width="100%" alt="" /></p>
+
+<a id="contato"></a>
+<img src="./assets/sections/05-contato.svg" width="100%" alt="05 · Vamos conversar" />
+
+<div align="center">
+
+<a href="https://github.com/AlvesFM"><img src="./assets/buttons/github.svg" height="46" alt="GitHub · AlvesFM" /></a>
 
 <!--
-**AlvesFM/AlvesFM** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-
-Here are some ideas to get you started:
-
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
+  Para adicionar outros contatos, copie a linha acima e troque o link, por exemplo:
+  <a href="https://www.linkedin.com/in/SEU-USUARIO"><img src="./assets/buttons/linkedin.svg" height="46" alt="LinkedIn" /></a>
+  <a href="mailto:SEU-EMAIL"><img src="./assets/buttons/email.svg" height="46" alt="E-mail" /></a>
+  Os botões são gerados em scripts/build_assets.py (função button).
 -->
+
+<br /><br />
+
+<img src="./assets/footer.svg" width="100%" alt="ALVESFM · Building beyond limits." />
+
+</div>
