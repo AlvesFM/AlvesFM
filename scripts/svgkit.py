@@ -7,6 +7,7 @@
 Somente biblioteca padrão: roda tanto localmente quanto no GitHub Actions.
 """
 import json
+import re
 from html import escape
 from pathlib import Path
 
@@ -122,21 +123,49 @@ class Doc:
             + "</g>"
         )
 
-    def gradient_text(self, text, x, y, gradient_id, font=SANS_BOLD, size=40, anchor="start", ls=0, attrs=""):
-        """Texto preenchido por um gradiente contínuo (via máscara)."""
-        mid = self.uid("m")
+    def text_path(self, text, x, y, font=SANS, size=16, anchor="start", ls=0):
+        """Contorno do texto como um único caminho em coordenadas finais (sem transform).
+        Assim gradientes cobrem a palavra inteira e o desenho fica nítido em qualquer escala."""
+        f = _FONTS[font]
+        k = size / f["upm"]
         width = self.measure(text, font, size, ls)
-        left = x - width / 2 if anchor == "middle" else (x - width if anchor == "end" else x)
-        self.define(
-            f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{self.w}" height="{self.h}">'
-            + self.text(text, x, y, font, size, "#fff", anchor, ls)
-            + "</mask>"
-        )
-        top = y - size * 1.05
-        return (
-            f'<rect x="{fmt(left - 4)}" y="{fmt(top)}" width="{fmt(width + 8)}" height="{fmt(size * 1.4)}" '
-            f'fill="url(#{gradient_id})" mask="url(#{mid})" {attrs}/>'
-        )
+        if anchor == "middle":
+            x -= width / 2
+        elif anchor == "end":
+            x -= width
+        out, cursor = [], 0.0
+        for ch in text:
+            adv, d = f["glyphs"].get(ch) or f["glyphs"]["?"]
+            ox = x + cursor * k
+            tokens = re.findall(r"[A-Za-z]|-?[\d.]+", d)
+            cmd, nums = None, []
+            for tok in tokens + ["Z"]:
+                if tok.isalpha():
+                    if cmd:
+                        out.append(cmd + _xy(cmd, nums, ox, y, k))
+                    cmd, nums = tok, []
+                else:
+                    nums.append(float(tok))
+            cursor += adv + ls / k
+        return "".join(out)
+
+    def gradient_text(self, text, x, y, gradient_id, font=SANS_BOLD, size=40, anchor="start", ls=0,
+                      attrs="", shine=False):
+        """Texto vetorial preenchido por um gradiente contínuo, com reflexo opcional."""
+        d = self.text_path(text, x, y, font, size, anchor, ls)
+        out = f'<path d="{d}" fill="url(#{gradient_id})" {attrs}/>'
+        if shine:
+            sid = self.uid("shine")
+            self.define(
+                f'<linearGradient id="{sid}" x1="0" y1="0" x2="1" y2=".25">'
+                '<stop offset=".40" stop-color="#fff" stop-opacity="0"/>'
+                '<stop offset=".5" stop-color="#fff" stop-opacity=".6"/>'
+                '<stop offset=".60" stop-color="#fff" stop-opacity="0"/>'
+                '<animateTransform attributeName="gradientTransform" type="translate" '
+                'values="-1 0;-1 0;1 0" keyTimes="0;.55;1" dur="7s" repeatCount="indefinite"/></linearGradient>'
+            )
+            out += f'<path d="{d}" fill="url(#{sid})"/>'
+        return out
 
     # ── molduras ──
     def frame(self, x=0, y=0, w=None, h=None, r=22, glow=True, border_id=None, beam=0.0):
@@ -196,6 +225,20 @@ class Doc:
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         Path(path).write_text(self.render(), encoding="utf-8")
         return Path(path)
+
+
+def _xy(cmd, nums, ox, oy, k):
+    """Converte números de um comando de caminho (unidades da fonte, y para cima) em px."""
+    if cmd == "Z":
+        return ""
+    if cmd == "H":
+        return " ".join(fmt(round(ox + n * k, 2)) for n in nums)
+    if cmd == "V":
+        return " ".join(fmt(round(oy - n * k, 2)) for n in nums)
+    pts = []
+    for i in range(0, len(nums), 2):
+        pts.append(f"{fmt(round(ox + nums[i] * k, 2))} {fmt(round(oy - nums[i + 1] * k, 2))}")
+    return " ".join(pts)
 
 
 def gradient(id_, stops, x1=0, y1=0, x2=1, y2=0, units="", extra=""):
