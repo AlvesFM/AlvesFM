@@ -6,65 +6,65 @@
 
 <div align="center">
 
-<img src="./assets/header.svg?v=13" width="100%" alt="Felipe Alves · Systems Analysis and Development Student · AI-Assisted Developer | Technology Enthusiast · Building beyond limits." />
+<img src="./assets/header.svg?v=14" width="100%" alt="Felipe Alves · Systems Analysis and Development Student · AI-Assisted Developer | Technology Enthusiast · Building beyond limits." />
 
 <br />
 
-<a href="https://github.com/AlvesFM"><img src="./assets/buttons/github.svg?v=13" height="40" alt="GitHub" /></a>
+<a href="https://github.com/AlvesFM"><img src="./assets/buttons/github.svg?v=14" height="40" alt="GitHub" /></a>
 &nbsp;
-<a href="#projetos"><img src="./assets/buttons/projetos.svg?v=13" height="40" alt="Ver projetos" /></a>
+<a href="#projetos"><img src="./assets/buttons/projetos.svg?v=14" height="40" alt="Ver projetos" /></a>
 &nbsp;
-<a href="mailto:felipemribeiroalves@gmail.com"><img src="./assets/buttons/email.svg?v=13" height="40" alt="E-mail" /></a>
+<a href="mailto:felipemribeiroalves@gmail.com"><img src="./assets/buttons/email.svg?v=14" height="40" alt="E-mail" /></a>
 
 </div>
 
 <br />
 
 <a id="sobre"></a>
-<img src="./assets/sections/01-sobre.svg?v=13" width="100%" alt="01 · Sobre mim" />
+<img src="./assets/sections/01-sobre.svg?v=14" width="100%" alt="01 · Sobre mim" />
 
-<img src="./assets/terminal.svg?v=13" width="100%" alt="Felipe Alves, Systems Analysis and Development Student. Desenvolvo sites para clientes de diferentes segmentos, com ferramentas de Inteligência Artificial no processo. Cuido do planejamento, do design e da implementação. Interesses: desenvolvimento web, inteligência artificial, automação e tecnologia. Aprimorando meus conhecimentos todos os dias." />
+<img src="./assets/terminal.svg?v=14" width="100%" alt="Felipe Alves, Systems Analysis and Development Student. Desenvolvo sites para clientes de diferentes segmentos, com ferramentas de Inteligência Artificial no processo. Cuido do planejamento, do design e da implementação. Interesses: desenvolvimento web, inteligência artificial, automação e tecnologia. Aprimorando meus conhecimentos todos os dias." />
 
-<p align="center"><img src="./assets/divider.svg?v=13" width="100%" alt="" /></p>
+<p align="center"><img src="./assets/divider.svg?v=14" width="100%" alt="" /></p>
 
 <a id="stack"></a>
-<img src="./assets/sections/02-stack.svg?v=13" width="100%" alt="02 · IA & Tecnologias" />
+<img src="./assets/sections/02-stack.svg?v=14" width="100%" alt="02 · IA & Tecnologias" />
 
-<img src="./assets/stack.svg?v=13" width="100%" alt="Inteligência Artificial: Claude, ChatGPT, Codex e Google Antigravity. Linguagens e dados: Python e SQL. Versionamento: Git e GitHub. Análise de dados: Power BI e Excel." />
+<img src="./assets/stack.svg?v=14" width="100%" alt="Inteligência Artificial: Claude, ChatGPT, Codex e Google Antigravity. Linguagens e dados: Python e SQL. Versionamento: Git e GitHub. Análise de dados: Power BI e Excel." />
 
-<p align="center"><img src="./assets/divider.svg?v=13" width="100%" alt="" /></p>
+<p align="center"><img src="./assets/divider.svg?v=14" width="100%" alt="" /></p>
 
 <a id="projetos"></a>
-<img src="./assets/sections/03-projetos.svg?v=13" width="100%" alt="03 · Projetos em destaque" />
+<img src="./assets/sections/03-projetos.svg?v=14" width="100%" alt="03 · Projetos em destaque" />
 
-<a href="https://www.torvya.app.br/"><img src="./assets/projects/torvya.svg?v=13" width="100%" alt="Torvya: empreendimento próprio, criado e desenvolvido em conjunto com outra pessoa. Projeto de tecnologia com soluções em NFC e uma plataforma digital. Site: torvya.app.br." /></a>
-
-<p align="center">
-  <a href="https://www.torvya.app.br/"><img src="./assets/buttons/site.svg?v=13" height="40" alt="Visitar site da Torvya" /></a>
-  &nbsp;
-  <img src="./assets/buttons/privado.svg?v=13" height="40" alt="Códigos privados: o código do Torvya não é aberto" />
-</p>
-
-<a href="https://xn--cardosoprmoldadosdf-jzb.com.br/"><img src="./assets/projects/cardoso.svg?v=13" width="100%" alt="Cardoso Pré-Moldados: site institucional para uma empresa de pré-moldados, feito com HTML, CSS e JavaScript e publicado na Vercel." /></a>
+<a href="https://www.torvya.app.br/"><img src="./assets/projects/torvya.svg?v=14" width="100%" alt="Torvya: empreendimento próprio, criado e desenvolvido em conjunto com outra pessoa. Projeto de tecnologia com soluções em NFC e uma plataforma digital. Site: torvya.app.br." /></a>
 
 <p align="center">
-  <a href="https://xn--cardosoprmoldadosdf-jzb.com.br/"><img src="./assets/buttons/site.svg?v=13" height="40" alt="Visitar site da Cardoso Pré-Moldados" /></a>
+  <a href="https://www.torvya.app.br/"><img src="./assets/buttons/site.svg?v=14" height="40" alt="Visitar site da Torvya" /></a>
   &nbsp;
-  <a href="https://github.com/AlvesFM/cardoso-pre-moldados"><img src="./assets/buttons/codigo.svg?v=13" height="40" alt="Ver código da Cardoso Pré-Moldados" /></a>
+  <img src="./assets/buttons/privado.svg?v=14" height="40" alt="Códigos privados: o código do Torvya não é aberto" />
 </p>
 
-<a href="https://www.marciagarcezseguros.com.br/"><img src="./assets/projects/marcia-garcez.svg?v=13" width="100%" alt="Marcia Garcez Seguros: site para uma corretora de planos de saúde, focado em converter visitantes em contatos pelo WhatsApp. Feito com HTML, CSS e JavaScript." /></a>
+<a href="https://xn--cardosoprmoldadosdf-jzb.com.br/"><img src="./assets/projects/cardoso.svg?v=14" width="100%" alt="Cardoso Pré-Moldados: site institucional para uma empresa de pré-moldados, feito com HTML, CSS e JavaScript e publicado na Vercel." /></a>
 
 <p align="center">
-  <a href="https://www.marciagarcezseguros.com.br/"><img src="./assets/buttons/site.svg?v=13" height="40" alt="Visitar site da Marcia Garcez Seguros" /></a>
+  <a href="https://xn--cardosoprmoldadosdf-jzb.com.br/"><img src="./assets/buttons/site.svg?v=14" height="40" alt="Visitar site da Cardoso Pré-Moldados" /></a>
   &nbsp;
-  <a href="https://github.com/AlvesFM/medsenior-marcia-garcez"><img src="./assets/buttons/codigo.svg?v=13" height="40" alt="Ver código da Marcia Garcez Seguros" /></a>
+  <a href="https://github.com/AlvesFM/cardoso-pre-moldados"><img src="./assets/buttons/codigo.svg?v=14" height="40" alt="Ver código da Cardoso Pré-Moldados" /></a>
 </p>
 
-<p align="center"><img src="./assets/divider.svg?v=13" width="100%" alt="" /></p>
+<a href="https://www.marciagarcezseguros.com.br/"><img src="./assets/projects/marcia-garcez.svg?v=14" width="100%" alt="Marcia Garcez Seguros: site para uma corretora de planos de saúde, focado em converter visitantes em contatos pelo WhatsApp. Feito com HTML, CSS e JavaScript." /></a>
+
+<p align="center">
+  <a href="https://www.marciagarcezseguros.com.br/"><img src="./assets/buttons/site.svg?v=14" height="40" alt="Visitar site da Marcia Garcez Seguros" /></a>
+  &nbsp;
+  <a href="https://github.com/AlvesFM/medsenior-marcia-garcez"><img src="./assets/buttons/codigo.svg?v=14" height="40" alt="Ver código da Marcia Garcez Seguros" /></a>
+</p>
+
+<p align="center"><img src="./assets/divider.svg?v=14" width="100%" alt="" /></p>
 
 <a id="estatisticas"></a>
-<img src="./assets/sections/04-estatisticas.svg?v=13" width="100%" alt="04 · Estatísticas no GitHub" />
+<img src="./assets/sections/04-estatisticas.svg?v=14" width="100%" alt="04 · Estatísticas no GitHub" />
 
 <img src="./assets/generated/stats.svg" width="100%" alt="Estatísticas do GitHub de Felipe Alves: contribuições, sequência atual, maior sequência e repositórios públicos." />
 
@@ -74,27 +74,27 @@
 
 <p align="center"><sub>Dados reais da API do GitHub, atualizados todos os dias por um workflow próprio, sem serviços de terceiros.</sub></p>
 
-<p align="center"><img src="./assets/divider.svg?v=13" width="100%" alt="" /></p>
+<p align="center"><img src="./assets/divider.svg?v=14" width="100%" alt="" /></p>
 
 <a id="contato"></a>
-<img src="./assets/sections/05-contato.svg?v=13" width="100%" alt="05 · Vamos conversar" />
+<img src="./assets/sections/05-contato.svg?v=14" width="100%" alt="05 · Vamos conversar" />
 
 <div align="center">
 
-<a href="mailto:felipemribeiroalves@gmail.com"><img src="./assets/buttons/email.svg?v=13" height="40" alt="E-mail: felipemribeiroalves@gmail.com" /></a>
+<a href="mailto:felipemribeiroalves@gmail.com"><img src="./assets/buttons/email.svg?v=14" height="40" alt="E-mail: felipemribeiroalves@gmail.com" /></a>
 &nbsp;
-<a href="https://github.com/AlvesFM"><img src="./assets/buttons/github.svg?v=13" height="40" alt="GitHub" /></a>
+<a href="https://github.com/AlvesFM"><img src="./assets/buttons/github.svg?v=14" height="40" alt="GitHub" /></a>
 
 <sub>felipemribeiroalves@gmail.com</sub>
 
 <!--
   Para adicionar o LinkedIn, troque o link e descomente a linha abaixo:
-  <a href="https://www.linkedin.com/in/SEU-USUARIO"><img src="./assets/buttons/linkedin.svg?v=13" height="40" alt="LinkedIn" /></a>
+  <a href="https://www.linkedin.com/in/SEU-USUARIO"><img src="./assets/buttons/linkedin.svg?v=14" height="40" alt="LinkedIn" /></a>
   Os botões são gerados em scripts/build_assets.py (função button).
 -->
 
 <br /><br />
 
-<img src="./assets/footer.svg?v=13" width="100%" alt="Felipe Alves · Building beyond limits." />
+<img src="./assets/footer.svg?v=14" width="100%" alt="Felipe Alves · Building beyond limits." />
 
 </div>
