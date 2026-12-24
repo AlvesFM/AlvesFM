@@ -50,12 +50,15 @@ GROUPS = [
 CERTS = [
     dict(key="shield", issuer="IBM SKILLSBUILD", title=["Cybersecurity", "Fundamentals"],
          meta="BADGE DIGITAL", date="DEZ 2026", verified=True),
+    dict(key="lock", issuer="CISCO NETWORKING ACADEMY", title=["Introduction to", "Cybersecurity"],
+         meta="BADGE DIGITAL", date="DEZ 2026", verified=True),
     dict(key="spark", issuer="FUNDAÇÃO BRADESCO · MICROSOFT", title=["Fluência em", "Inteligência Artificial"],
          meta="CURSO · 4 H", date="DEZ 2026"),
     dict(key="prompt", issuer="IBM SKILLSBUILD", title=["Generating Effective", "Prompts for AI"],
          meta="CURSO · 4 H 40 MIN", date="DEZ 2026"),
 ]
 CREDLY_URL = "https://www.credly.com/badges/351bf0d4-d564-41b2-a973-027ce0169945"
+CREDLY_CISCO_URL = "https://www.credly.com/badges/96727d08-140d-44b3-830a-d564e17bc86f"
 
 PROJECTS = [
     {
@@ -581,9 +584,12 @@ def button(name, label, ico, primary=False):
 
 # ── 6. Certificações ───────────────────────────────────────────────
 def certifications():
-    H = 250
+    CH, GAP, COLS = 230, 20, 2
+    rows = (len(CERTS) + COLS - 1) // COLS
+    H = rows * CH + (rows - 1) * GAP
     d = Doc(W, H, "Certificações de Felipe Alves",
             "Cybersecurity Fundamentals, badge digital da IBM SkillsBuild verificado no Credly. "
+            "Introduction to Cybersecurity, badge digital da Cisco Networking Academy verificado no Credly. "
             "Fluência em Inteligência Artificial, Fundação Bradesco e Microsoft, 4 horas. "
             "Generating Effective Prompts for AI, IBM SkillsBuild, 4 horas e 40 minutos. Todas de dezembro de 2026.")
     brand_gradients(d)
@@ -593,12 +599,13 @@ def certifications():
         radial("certGlow", [(0, BLUE_2, .4), (1, BLUE_2, 0)], cx=.1, cy=0, r=.9),
         gradient("rule", [(0, BLUE, .5), (1, BLUE, 0)]),
     )
-    cw, gap = (W - 2 * 20) / 3, 20
+    cw = (W - (COLS - 1) * GAP) / COLS
     for i, c in enumerate(CERTS):
-        x = i * (cw + gap)
-        d.add(d.frame(x, 0, cw, H, r=22, beam=3 if c.get("verified") else 0))
+        x, y0 = (i % COLS) * (cw + GAP), (i // COLS) * (CH + GAP)
+        d.add(f'<g transform="translate(0 {y0})">')
+        d.add(d.frame(x, 0, cw, CH, r=22, beam=3 if c.get("verified") else 0))
         if c.get("verified"):
-            d.add(f'<rect x="{fmt(x + 1)}" y="1" width="{fmt(cw - 2)}" height="{H - 2}" rx="22" fill="url(#certGlow)"/>')
+            d.add(f'<rect x="{fmt(x + 1)}" y="1" width="{fmt(cw - 2)}" height="{CH - 2}" rx="22" fill="url(#certGlow)"/>')
             label = "VERIFICADO"
             pw = d.measure(label, MONO_BOLD, 10.5, 2) + 40
             px = x + cw - 24 - pw
@@ -608,13 +615,14 @@ def certifications():
                   d.text(label, px + 30, 48.5, MONO_BOLD, 10.5, TEXT, ls=2))
         d.add(f'<rect x="{fmt(x + 24)}" y="24" width="44" height="44" rx="14" fill="url(#tileFill)" stroke="url(#tileEdge)"/>',
               icon(c["key"], x + 34, 34, 24, TEXT),
-              d.text(c["issuer"], x + 24, 102, MONO_MED, 11, TEXT_2, ls=2),
-              d.text(c["title"][0], x + 24, 134, SANS, 21, TEXT),
-              d.text(c["title"][1], x + 24, 161, SANS, 21, TEXT),
-              f'<rect x="{fmt(x + 24)}" y="186" width="{fmt(cw - 48)}" height="1" fill="url(#rule)"/>',
-              diamond(x + 28, 214, 3, NEON if i else CYAN),
-              d.text(c["meta"], x + 40, 218.5, MONO_MED, 11, TEXT_2, ls=1.6),
-              d.text(c["date"], x + cw - 24, 218.5, MONO_MED, 11, "#7F97BD", "end", ls=1.6))
+              d.text(c["issuer"], x + 24, 98, MONO_MED, 11, TEXT_2, ls=2),
+              d.text(c["title"][0], x + 24, 128, SANS, 21, TEXT),
+              d.text(c["title"][1], x + 24, 155, SANS, 21, TEXT),
+              f'<rect x="{fmt(x + 24)}" y="174" width="{fmt(cw - 48)}" height="1" fill="url(#rule)"/>',
+              diamond(x + 28, 200, 3, CYAN if c.get("verified") else NEON),
+              d.text(c["meta"], x + 40, 204.5, MONO_MED, 11, TEXT_2, ls=1.6),
+              d.text(c["date"], x + cw - 24, 204.5, MONO_MED, 11, "#7F97BD", "end", ls=1.6))
+        d.add("</g>")
     save(d, "certificacoes.svg")
 
 
@@ -665,6 +673,7 @@ def main():
     button("email", "E-mail", "mail")
     certifications()
     button("credly", "Verificar badge da IBM", "external")
+    button("credly-cisco", "Verificar badge da Cisco", "external")
     footer()
 
 
