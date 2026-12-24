@@ -136,40 +136,74 @@ def save(d, name):
 
 
 # ── 1. Cabeçalho ────────────────────────────────────────────────────
+# O topo do README é um cartão só, de 1000×360, mostrado em duas imagens lado a lado:
+# o cabeçalho (x 0–600, SVG) e o globo 3D (x 600–1000, assets/globe.avif, montado por
+# scripts/globe/compose.py). Fundo, grade e borda são desenhados nas coordenadas do
+# cartão inteiro e cada imagem mostra a sua fatia, para não aparecer emenda no meio.
+CARD_W, CARD_H, HEADER_W = 1000, 360, 600
+GLOBE_CENTER = (800, 186)
+
+
+def card_defs():
+    return [
+        radial("cOrbP", [(0, BLUE_2, .55), (.55, BLUE_2, .14), (1, BLUE_2, 0)]),
+        radial("cOrbB", [(0, NEON, .45), (.6, NEON, .1), (1, NEON, 0)]),
+        radial("cHalo", [(0, BLUE_2, .42), (.55, BLUE_2, .12), (1, BLUE_2, 0)]),
+        radial("cCyan", [(0, CYAN, .22), (1, CYAN, 0)]),
+        radial("cViolet", [(0, VIOLET, .12), (1, VIOLET, 0)]),
+        radial("cGridFade", [(0, "#fff", 1), (.7, "#fff", .35), (1, "#fff", 0)], cx=.55, cy=.45, r=.62),
+        '<pattern id="cGrid" width="32" height="32" patternUnits="userSpaceOnUse">'
+        '<path d="M32 0H0V32" stroke="#4D8DFF" stroke-opacity=".09" stroke-width="1"/></pattern>',
+        f'<mask id="cGridMask"><rect width="{CARD_W}" height="{CARD_H}" fill="url(#cGridFade)"/></mask>',
+        gradient("cEdge", [(0, BLUE, .5), (.5, NEON, .3), (1, CYAN, .5)], x2=1, y2=1),
+    ]
+
+
+def card_background(x0):
+    """Fundo do cartão inteiro, deslocado para a fatia que começa em x0."""
+    gx, gy = GLOBE_CENTER
+    return (f'<g transform="translate({-x0} 0)">'
+            f'<rect width="{CARD_W}" height="{CARD_H}" rx="24" fill="{BG}"/>'
+            '<ellipse cx="230" cy="70" rx="420" ry="300" fill="url(#cOrbP)"/>'
+            '<ellipse cx="520" cy="330" rx="300" ry="200" fill="url(#cOrbB)"/>'
+            f'<ellipse cx="{gx}" cy="{gy}" rx="230" ry="200" fill="url(#cHalo)"/>'
+            '<ellipse cx="980" cy="20" rx="150" ry="110" fill="url(#cCyan)"/>'
+            '<ellipse cx="640" cy="350" rx="190" ry="120" fill="url(#cViolet)"/>'
+            f'<rect width="{CARD_W}" height="{CARD_H}" fill="url(#cGrid)" mask="url(#cGridMask)"/>'
+            '</g>')
+
+
+def card_clip(x0):
+    return f'<clipPath id="card"><rect x="{-x0}" width="{CARD_W}" height="{CARD_H}" rx="24"/></clipPath>'
+
+
+def card_border(x0):
+    return (f'<rect x="{.5 - x0}" y=".5" width="{CARD_W - 1}" height="{CARD_H - 1}" rx="24" '
+            'stroke="url(#cEdge)"/>')
+
+
+def card_corners(xs):
+    """Cantos de HUD só nos quatro cantos de fora do cartão."""
+    out = []
+    for x, sx in xs:
+        for y, sy in [(20, 1), (CARD_H - 20, -1)]:
+            out.append(f'<path d="M{x} {y + 18 * sy}V{y}H{x + 18 * sx}" stroke="{BLUE}" stroke-width="1.5" stroke-opacity=".8"/>')
+    return out
+
+
 def header():
-    """Cartão de texto do topo. Fica lado a lado com o globo 3D (assets/globe.avif,
-    gerado por scripts/globe/): no README, este ocupa 60% da largura e o globo 40%.
-    O SVG tem 600 de largura, mas o cartão vai só até 592: os 8 restantes são o vão
-    transparente entre os dois."""
-    H, HW, CW = 360, 600, 592
+    """Metade de texto do cartão do topo (x 0–600). A outra metade é o globo 3D."""
+    H, HW = CARD_H, HEADER_W
     d = Doc(HW, H, NAME, f"Systems Analysis and Development Student. {ROLE} | {ROLE_2}. {TAGLINE}")
     brand_gradients(d)
     d.define(
-        radial("orbP", [(0, BLUE_2, .55), (.55, BLUE_2, .14), (1, BLUE_2, 0)]),
-        radial("orbB", [(0, NEON, .5), (.6, NEON, .1), (1, NEON, 0)]),
-        radial("orbC", [(0, CYAN, .35), (1, CYAN, 0)]),
-        radial("core", [(0, "#FFFFFF"), (.25, "#BFE6FF"), (.6, BLUE), (1, BLUE_2, 0)]),
-        radial("gridFade", [(0, "#fff", 1), (.7, "#fff", .35), (1, "#fff", 0)], cx=.7, cy=.45, r=.75),
-        '<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">'
-        '<path d="M32 0H0V32" stroke="#4D8DFF" stroke-opacity=".09" stroke-width="1"/></pattern>',
-        f'<mask id="gridMask"><rect width="{CW}" height="{H}" fill="url(#gridFade)"/></mask>',
-        f'<clipPath id="card"><rect width="{CW}" height="{H}" rx="24"/></clipPath>',
+        *card_defs(),
+        card_clip(0),
         gradient("scan", [(0, CYAN, 0), (.5, CYAN, .5), (1, CYAN, 0)]),
         gradient("shine", [(0, "#fff", 0), (.5, "#fff", .85), (1, "#fff", 0)]),
         gradient("chipFill", [(0, BLUE_2, .75), (1, NEON, .45)]),
-        gradient("edge", [(0, BLUE, .5), (.5, NEON, .3), (1, CYAN, .5)], x2=1, y2=1, units=""),
     )
-
-    # Fundo, orbes em movimento lento e grade
-    bg = [
-        f'<rect width="{CW}" height="{H}" fill="{BG}"/>',
-        '<g><ellipse cx="230" cy="70" rx="420" ry="300" fill="url(#orbP)"/>'
-        '<animateTransform attributeName="transform" type="translate" values="0 0;40 25;0 0" dur="18s" repeatCount="indefinite"/></g>',
-        '<g><ellipse cx="560" cy="300" rx="320" ry="230" fill="url(#orbB)"/>'
-        '<animateTransform attributeName="transform" type="translate" values="0 0;-35 -20;0 0" dur="22s" repeatCount="indefinite"/></g>',
-        '<ellipse cx="580" cy="40" rx="160" ry="120" fill="url(#orbC)" opacity=".6"/>',
-        f'<rect width="{CW}" height="{H}" fill="url(#grid)" mask="url(#gridMask)"/>',
-    ]
+    bg = [card_background(0)]
 
     # Texto
     x0 = 64
@@ -206,13 +240,11 @@ def header():
         text.append(d.text(word, hud_x, 329, MONO, 11.5, TEXT_2, ls=3))
         hud_x += d.measure(word, MONO, 11.5, 3) + 14
 
-    # cantos de HUD, linha de varredura e borda
-    corners = []
-    for (x, y, sx, sy) in [(20, 20, 1, 1), (CW - 20, 20, -1, 1), (20, H - 20, 1, -1), (CW - 20, H - 20, -1, -1)]:
-        corners.append(f'<path d="M{x} {y + 18 * sy}V{y}H{x + 18 * sx}" stroke="{BLUE}" stroke-width="1.5" stroke-opacity=".8"/>')
-    scan = (f'<rect x="0" y="-4" width="{CW}" height="2" fill="url(#scan)" opacity=".35">'
+    # cantos de HUD (os da direita ficam no globo), linha de varredura e borda
+    corners = card_corners([(20, 1)])
+    scan = (f'<rect x="0" y="-4" width="{HW}" height="2" fill="url(#scan)" opacity=".35">'
             '<animate attributeName="y" values="-10;370" dur="7s" repeatCount="indefinite"/></rect>')
-    border = f'<rect x=".5" y=".5" width="{CW - 1}" height="{H - 1}" rx="24" stroke="url(#edge)"/>'
+    border = card_border(0)
 
     d.add('<g clip-path="url(#card)">', *bg, *text, *corners, scan, "</g>", border)
     save(d, "header.svg")

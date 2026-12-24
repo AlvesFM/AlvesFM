@@ -1,4 +1,4 @@
-"""Monta o card do globo: fundo + quadros do Three.js + HUD, em WebP animado.
+"""Monta a metade do globo do cartão do topo: fundo + quadros do Three.js + HUD.
 
 Uso (depois de `node render.js`):  python3 compose.py [fps] [crf]
 Saída: assets/globe.avif (AVIF animado, 600×540, mostrado a 400×360 ao lado do
@@ -24,7 +24,8 @@ from PIL import Image
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from svgkit import *  # noqa: E402,F401
-from svgkit import Doc, gradient, radial  # noqa: E402
+from svgkit import Doc  # noqa: E402
+from build_assets import CARD_H, CARD_W, HEADER_W, card_background, card_border, card_corners, card_defs  # noqa: E402
 
 W, H = 400, 360          # tamanho do card no README
 S = 2                    # quadros renderizados em 2x
@@ -34,47 +35,31 @@ FPS = int(sys.argv[1]) if len(sys.argv) > 1 else 20
 CRF = int(sys.argv[2]) if len(sys.argv) > 2 else 40
 OUT_SCALE = float(sys.argv[3]) if len(sys.argv) > 3 else 1.5   # densidade final (1.5x = 600×540)
 GOP = int(sys.argv[4]) if len(sys.argv) > 4 else FPS            # um quadro-chave por segundo
-GLOBE_CX, GLOBE_CY = 200, 180            # centro aproximado do planeta no card
+X0 = HEADER_W            # o globo é a fatia x 600–1000 do cartão do topo (ver build_assets.py)
 
 
 def background():
     d = Doc(W, H, "Globo · fundo")
-    d.define(
-        radial("gHalo", [(0, BLUE_2, .42), (.55, BLUE_2, .12), (1, BLUE_2, 0)]),
-        radial("gCyan", [(0, CYAN, .22), (1, CYAN, 0)]),
-        radial("gViolet", [(0, VIOLET, .16), (1, VIOLET, 0)]),
-        radial("gridFade", [(0, "#fff", .9), (.65, "#fff", .25), (1, "#fff", 0)]),
-        '<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">'
-        '<path d="M32 0H0V32" stroke="#4D8DFF" stroke-opacity=".08" stroke-width="1"/></pattern>',
-        f'<mask id="gridMask"><rect width="{W}" height="{H}" fill="url(#gridFade)"/></mask>',
-    )
-    d.add(
-        f'<rect width="{W}" height="{H}" fill="{BG}"/>',
-        f'<ellipse cx="{GLOBE_CX}" cy="{GLOBE_CY + 6}" rx="230" ry="200" fill="url(#gHalo)"/>',
-        f'<ellipse cx="380" cy="20" rx="150" ry="110" fill="url(#gCyan)"/>',
-        f'<ellipse cx="20" cy="350" rx="170" ry="120" fill="url(#gViolet)"/>',
-        f'<rect width="{W}" height="{H}" fill="url(#grid)" mask="url(#gridMask)"/>',
-    )
+    d.define(*card_defs())
+    d.add(card_background(X0))
     return d
 
 
 def overlay():
     d = Doc(W, H, "Globo · HUD")
-    d.define(gradient("edge", [(0, BLUE, .5), (.5, NEON, .3), (1, CYAN, .5)], x2=1, y2=1, units=""))
-    parts = []
-    for (x, y, sx, sy) in [(20, 20, 1, 1), (W - 20, 20, -1, 1), (20, H - 20, 1, -1), (W - 20, H - 20, -1, -1)]:
-        parts.append(f'<path d="M{x} {y + 18 * sy}V{y}H{x + 18 * sx}" stroke="{BLUE}" stroke-width="1.5" stroke-opacity=".8"/>')
+    d.define(*card_defs())
+    parts = card_corners([(W - 20, -1)])
     parts.append(d.text("GLOBAL NETWORK", 46, 47, MONO_MED, 10.5, TEXT_2, ls=2.6))
     live_w = d.measure("LIVE", MONO_BOLD, 10.5, 2.6)
     parts.append(d.text("LIVE", W - 34 - live_w, 47, MONO_BOLD, 10.5, "#BFE3FF", ls=2.6))
-    parts.append(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="24" stroke="url(#edge)"/>')
+    parts.append(card_border(X0))
     d.add(*parts)
     return d
 
 
 def mask():
     d = Doc(W, H, "Globo · máscara")
-    d.add(f'<rect width="{W}" height="{H}" rx="24" fill="#fff"/>')
+    d.add(f'<rect x="{-X0}" width="{CARD_W}" height="{CARD_H}" rx="24" fill="#fff"/>')
     return d
 
 
