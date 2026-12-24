@@ -664,7 +664,7 @@ def main():
     button("codigo", "Ver código", "code")
     button("privado", "Códigos privados", "lock")
     # prontos para quando você quiser exibir outros contatos (veja o comentário no README)
-    button("linkedin", "LinkedIn", "idcard")
+    button("linkedin", "LinkedIn", "idcard", primary=True)
     button("email", "E-mail", "mail")
     certifications()
     button("credly", "Verificar badge da IBM", "external")
