@@ -6,8 +6,6 @@ Para mudar textos, projetos ou ferramentas, edite as constantes logo abaixo
 e rode o comando de novo. As estatísticas ficam em generate_stats.py.
 """
 import base64
-import math
-import random
 from pathlib import Path
 
 from icons import icon
@@ -139,8 +137,12 @@ def save(d, name):
 
 # ── 1. Cabeçalho ────────────────────────────────────────────────────
 def header():
-    H = 360
-    d = Doc(W, H, NAME, f"Systems Analysis and Development Student. {ROLE} | {ROLE_2}. {TAGLINE}")
+    """Cartão de texto do topo. Fica lado a lado com o globo 3D (assets/globe.avif,
+    gerado por scripts/globe/): no README, este ocupa 60% da largura e o globo 40%.
+    O SVG tem 600 de largura, mas o cartão vai só até 592: os 8 restantes são o vão
+    transparente entre os dois."""
+    H, HW, CW = 360, 600, 592
+    d = Doc(HW, H, NAME, f"Systems Analysis and Development Student. {ROLE} | {ROLE_2}. {TAGLINE}")
     brand_gradients(d)
     d.define(
         radial("orbP", [(0, BLUE_2, .55), (.55, BLUE_2, .14), (1, BLUE_2, 0)]),
@@ -150,8 +152,8 @@ def header():
         radial("gridFade", [(0, "#fff", 1), (.7, "#fff", .35), (1, "#fff", 0)], cx=.7, cy=.45, r=.75),
         '<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">'
         '<path d="M32 0H0V32" stroke="#4D8DFF" stroke-opacity=".09" stroke-width="1"/></pattern>',
-        '<mask id="gridMask"><rect width="1000" height="360" fill="url(#gridFade)"/></mask>',
-        '<clipPath id="card"><rect width="1000" height="360" rx="24"/></clipPath>',
+        f'<mask id="gridMask"><rect width="{CW}" height="{H}" fill="url(#gridFade)"/></mask>',
+        f'<clipPath id="card"><rect width="{CW}" height="{H}" rx="24"/></clipPath>',
         gradient("scan", [(0, CYAN, 0), (.5, CYAN, .5), (1, CYAN, 0)]),
         gradient("shine", [(0, "#fff", 0), (.5, "#fff", .85), (1, "#fff", 0)]),
         gradient("chipFill", [(0, BLUE_2, .75), (1, NEON, .45)]),
@@ -160,28 +162,24 @@ def header():
 
     # Fundo, orbes em movimento lento e grade
     bg = [
-        f'<rect width="{W}" height="{H}" fill="{BG}"/>',
+        f'<rect width="{CW}" height="{H}" fill="{BG}"/>',
         '<g><ellipse cx="230" cy="70" rx="420" ry="300" fill="url(#orbP)"/>'
         '<animateTransform attributeName="transform" type="translate" values="0 0;40 25;0 0" dur="18s" repeatCount="indefinite"/></g>',
-        '<g><ellipse cx="800" cy="280" rx="380" ry="260" fill="url(#orbB)"/>'
+        '<g><ellipse cx="560" cy="300" rx="320" ry="230" fill="url(#orbB)"/>'
         '<animateTransform attributeName="transform" type="translate" values="0 0;-35 -20;0 0" dur="22s" repeatCount="indefinite"/></g>',
-        '<ellipse cx="930" cy="60" rx="180" ry="140" fill="url(#orbC)" opacity=".7"/>',
-        f'<rect width="{W}" height="{H}" fill="url(#grid)" mask="url(#gridMask)"/>',
+        '<ellipse cx="580" cy="40" rx="160" ry="120" fill="url(#orbC)" opacity=".6"/>',
+        f'<rect width="{CW}" height="{H}" fill="url(#grid)" mask="url(#gridMask)"/>',
     ]
-
-    # Elemento lateral: globo de IA em 3D
-    cx, cy = 790, 160
-    globe = ai_globe(d, cx, cy)
 
     # Texto
     x0 = 64
     brand_w = d.measure(NAME, SANS_BLACK, NAME_SIZE, 1)
     text = [
         # destaque: estudante de ADS
-        f'<rect x="{x0}" y="56" width="{fmt(d.measure(STUDENT, MONO_BOLD, 14, 4) + 50)}" height="34" rx="17" '
+        f'<rect x="{x0}" y="56" width="{fmt(d.measure(STUDENT, MONO_BOLD, 14, 3) + 50)}" height="34" rx="17" '
         f'fill="url(#chipFill)" stroke="{CYAN}" stroke-opacity=".7"/>',
         f'<circle cx="{x0 + 19}" cy="73" r="4.5" fill="{CYAN}"><animate attributeName="opacity" values="1;.35;1" dur="2.4s" repeatCount="indefinite"/></circle>',
-        d.text(STUDENT, x0 + 33, 78, MONO_BOLD, 14, TEXT, ls=4),
+        d.text(STUDENT, x0 + 33, 78, MONO_BOLD, 14, TEXT, ls=3),
         # nome com gradiente e reflexo passando (texto vetorial, nítido em qualquer tela)
         d.gradient_text(NAME, x0 - 3, 166, "gBrand", SANS_BLACK, NAME_SIZE, ls=1, shine=True),
         # cargo
@@ -210,313 +208,14 @@ def header():
 
     # cantos de HUD, linha de varredura e borda
     corners = []
-    for (x, y, sx, sy) in [(20, 20, 1, 1), (980, 20, -1, 1), (20, H - 20, 1, -1), (980, H - 20, -1, -1)]:
+    for (x, y, sx, sy) in [(20, 20, 1, 1), (CW - 20, 20, -1, 1), (20, H - 20, 1, -1), (CW - 20, H - 20, -1, -1)]:
         corners.append(f'<path d="M{x} {y + 18 * sy}V{y}H{x + 18 * sx}" stroke="{BLUE}" stroke-width="1.5" stroke-opacity=".8"/>')
-    scan = ('<rect x="0" y="-4" width="1000" height="2" fill="url(#scan)" opacity=".35">'
+    scan = (f'<rect x="0" y="-4" width="{CW}" height="2" fill="url(#scan)" opacity=".35">'
             '<animate attributeName="y" values="-10;370" dur="7s" repeatCount="indefinite"/></rect>')
-    border = f'<rect x=".5" y=".5" width="999" height="{H - 1}" rx="24" stroke="url(#edge)"/>'
+    border = f'<rect x=".5" y=".5" width="{CW - 1}" height="{H - 1}" rx="24" stroke="url(#edge)"/>'
 
-    d.add('<g clip-path="url(#card)">', *bg, *globe, *text, *corners, scan, "</g>", border)
+    d.add('<g clip-path="url(#card)">', *bg, *text, *corners, scan, "</g>", border)
     save(d, "header.svg")
-
-
-def ai_globe(d, cx, cy, R=74):
-    """Globo holográfico 3D.
-
-    O SVG do GitHub não roda JavaScript, então a rotação 3D é pré-calculada aqui:
-    cada ponto da rede é girado em torno de um eixo inclinado, projetado em
-    perspectiva e animado quadro a quadro (SMIL). A profundidade controla brilho
-    e tamanho, o que dá a sensação de volume real.
-    """
-    PURPLE_E = "#8A4DFF"   # roxo elétrico, só no globo
-    FRAMES = 24
-    TILT = math.radians(22)
-    FOCAL = R * 4.2
-
-    def project(p, ang):
-        x, y, z = p
-        ca, sa = math.cos(ang), math.sin(ang)
-        x, z = x * ca + z * sa, -x * sa + z * ca           # gira no eixo Y
-        ct, st = math.cos(TILT), math.sin(TILT)
-        y, z = y * ct - z * st, y * st + z * ct           # inclina para a câmera
-        k = FOCAL / (FOCAL - z)
-        return cx + x * k, cy + y * k, z
-
-    def track(points, dur, direction=1, phase=0.0):
-        """Posições (x, y, z) de cada ponto em FRAMES+1 quadros."""
-        out = []
-        for p in points:
-            fr = [project(p, direction * 2 * math.pi * i / FRAMES + phase) for i in range(FRAMES + 1)]
-            out.append(fr)
-        return out
-
-    def depth(z, r=1.0):
-        return (z / (R * r) + 1) / 2                      # 0 atrás, 1 na frente
-
-    def n1(v):
-        t = f"{v:.1f}"
-        t = t[:-2] if t.endswith(".0") else t
-        t = t.replace("-0.", "-.") if t.startswith("-0.") else (t[1:] if t.startswith("0.") else t)
-        return "0" if t in ("-0", "") else t
-
-    def dot_frames(tracks, size, frames):
-        """Uma camada inteira de pontos num único <path>: cada ponto é um círculo feito de dois arcos
-        cujo tamanho segue a profundidade (tamanho 0 = escondido). Uma animação só por camada,
-        em vez de várias por ponto: é isso que deixa o globo leve."""
-        res = []
-        for f in range(frames + 1):
-            parts = []
-            for t in tracks:
-                x, y, z = t[f]
-                r = round(max(0.0, size(z)), 1)
-                rr = n1(r)
-                parts.append(f"M{n1(x - r)} {n1(y)}a{rr} {rr} 0 1 0 {n1(2 * r)} 0a{rr} {rr} 0 1 0 {n1(-2 * r)} 0z")
-            res.append("".join(parts))
-        return res
-
-    def anim_path(attrs, frames, secs):
-        return (f'<path {attrs} d="{frames[0]}"><animate attributeName="d" values="{";".join(frames)}" '
-                f'dur="{secs}s" repeatCount="indefinite"/></path>')
-
-    def fib(n, r):
-        pts = []
-        for i in range(n):
-            yy = 1 - 2 * (i + .5) / n
-            rad = math.sqrt(1 - yy * yy)
-            th = i * math.pi * (3 - math.sqrt(5))
-            pts.append((math.cos(th) * rad * r, yy * r, math.sin(th) * rad * r))
-        return pts
-
-    d.define(
-        radial("halo", [(0, NEON, .5), (.45, BLUE, .16), (1, BLUE, 0)]),
-        radial("ambC", [(0, CYAN, .22), (1, CYAN, 0)]),
-        '<radialGradient id="shade" cx=".32" cy=".28" r=".95">'
-        '<stop offset=".55" stop-color="#020414" stop-opacity="0"/><stop offset="1" stop-color="#020414" stop-opacity=".55"/></radialGradient>',
-        radial("innerLight", [(0, "#7FD8FF", .35), (.5, NEON, .12), (1, NEON, 0)]),
-        gradient("flare", [(0, "#FFFFFF", 0), (.5, "#FFFFFF", .9), (1, "#FFFFFF", 0)]),
-        radial("disk", [(0, CYAN, .35), (.6, NEON, .1), (1, NEON, 0)]),
-        radial("halo2", [(0, PURPLE_E, .28), (1, PURPLE_E, 0)]),
-        '<radialGradient id="sphere" cx=".4" cy=".35" r=".7">'
-        f'<stop offset="0" stop-color="#1550D8" stop-opacity=".30"/><stop offset=".6" stop-color="#0A1F66" stop-opacity=".28"/>'
-        f'<stop offset=".92" stop-color="{NEON}" stop-opacity=".10"/><stop offset="1" stop-color="{CYAN}" stop-opacity=".35"/></radialGradient>',
-        gradient("rim", [(0, "#FFFFFF", .7), (.35, CYAN, .5), (.7, PURPLE_E, .15), (1, NEON, .45)], x2=1, y2=1),
-        gradient("beam", [(0, CYAN, 0), (1, CYAN, .2)], x2=0, y2=1),
-        radial("coreGlow", [(0, "#FFFFFF"), (.25, "#BFE6FF", .95), (.6, NEON, .35), (1, PURPLE_E, 0)]),
-        radial("spec", [(0, "#FFFFFF", .4), (1, "#FFFFFF", 0)]),
-    )
-    out = []
-    dur = 26
-    base_y = cy + R + 70
-
-    # ── luz ambiente, feixe e base holográfica (mesma posição de antes)
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R * 2.1:.0f}" fill="url(#halo)">'
-               f'<animate attributeName="opacity" values=".8;1;.86;.97;.8" dur="7s" repeatCount="indefinite"/></circle>')
-    out.append(f'<ellipse cx="{cx - 70}" cy="{cy + 46}" rx="{R * 1.6:.0f}" ry="{R * 1.1:.0f}" fill="url(#ambC)">'
-               f'<animate attributeName="opacity" values=".6;1;.6" dur="9s" repeatCount="indefinite"/></ellipse>')
-    out.append(f'<circle cx="{cx + 26}" cy="{cy - 18}" r="{R * 1.5:.0f}" fill="url(#halo2)">'
-               f'<animate attributeName="opacity" values=".5;.9;.5" dur="8s" repeatCount="indefinite"/></circle>')
-    out.append(f'<path d="M{cx - 34} {cy + R - 10}L{cx - 112} {base_y}H{cx + 112}L{cx + 34} {cy + R - 10}z" fill="url(#beam)"/>')
-    for i, rx in enumerate((128, 96, 64)):                # anéis tracejados girando (giro em vez de redesenhar o tracejado)
-        spin = [-1, 1, -1][i] * 360
-        out.append(
-            f'<g transform="translate({cx} {base_y}) scale(1 .2)"><circle r="{rx}" stroke="{[NEON, CYAN, PURPLE_E][i]}" '
-            f'stroke-opacity="{.5 - i * .08:.2f}" stroke-dasharray="{["3 7", "18 6", "2 4"][i]}" vector-effect="non-scaling-stroke">'
-            f'<animateTransform attributeName="transform" type="rotate" values="0;{spin}" dur="{[60, 48, 40][i]}s" repeatCount="indefinite"/></circle></g>'
-        )
-    out.append(f'<ellipse cx="{cx}" cy="{base_y}" rx="70" ry="13" fill="url(#disk)">'
-               f'<animate attributeName="opacity" values=".7;1;.7" dur="4s" repeatCount="indefinite"/></ellipse>')
-    out.append(f'<ellipse cx="{cx}" cy="{base_y}" rx="146" ry="29" stroke="{CYAN}" stroke-opacity=".35" stroke-dasharray="1 9"/>')
-    rise = base_y - 4 - (cy + R + 2)
-    for grp, (xs, gd, gb) in enumerate((((-32, 0, 32), 2.8, 0), ((-16, 16), 3.3, -1.5))):   # partículas subindo pelo feixe
-        dots_ = "".join(f'<circle cx="{cx + dx}" cy="{base_y - 4 - (j * 23) % 40}" r="1.3"/>' for j, dx in enumerate(xs))
-        out.append(f'<g fill="{CYAN}">{dots_}'
-                   f'<animateTransform attributeName="transform" type="translate" values="0 0;0 {-rise:.0f}" dur="{gd}s" begin="{gb}s" repeatCount="indefinite"/>'
-                   f'<animate attributeName="opacity" values="0;.9;0" dur="{gd}s" begin="{gb}s" repeatCount="indefinite"/></g>')
-    out.append(f'<g transform="translate({cx} {base_y})"><ellipse rx="1" ry=".2" stroke="{CYAN}" stroke-width="1" vector-effect="non-scaling-stroke">'
-               f'<animateTransform attributeName="transform" type="scale" values="30;150" dur="3.6s" repeatCount="indefinite"/>'
-               f'<animate attributeName="opacity" values=".8;0" dur="3.6s" repeatCount="indefinite"/></ellipse></g>')
-
-    # ── órbitas: metade de trás antes da esfera
-    orbits = [(-16, 150, 34, NEON, 11, 2), (14, 126, 28, CYAN, 7.5, 1), (-58, 112, 22, PURPLE_E, 5.5, 2)]
-    back, front = [], []
-    for k, (ang, rx, ry, col, odur, n_sat) in enumerate(orbits):
-        sway = [4, -5, 6][k]                               # precessão lenta e independente
-        prec = (f'<animateTransform attributeName="transform" type="rotate" values="{ang};{ang + sway};{ang}" '
-                f'dur="{[17, 13, 21][k]}s" repeatCount="indefinite"/>')
-        g = f'<g transform="translate({cx} {cy})"><g transform="rotate({ang})">{prec}'
-        back.append(g + f'<path d="M{rx} 0A{rx} {ry} 0 0 0 {-rx} 0" stroke="{col}" stroke-opacity=".2" stroke-width=".8" stroke-dasharray="2 5"/></g></g>')
-        path = f"M{rx} 0A{rx} {ry} 0 0 1 {-rx} 0A{rx} {ry} 0 0 1 {rx} 0"
-        sats = []
-        for s_i in range(n_sat):
-            begin = -odur * s_i / n_sat - k
-            rr = [3.6, 2.6, 2][k] if s_i == 0 else 1.6
-            fill = "#FFFFFF" if s_i == 0 and k == 0 else col
-            glow = f'<circle r="{9 - k * 2}" fill="url(#coreGlow)" opacity=".5"/>' if s_i == 0 else ""
-            sats.append(
-                f'<g>{glow}<circle r="{rr}" fill="{fill}"/><animateMotion path="{path}" dur="{odur}s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
-                f'<animate attributeName="opacity" values="1;1;.12;.12;1" keyTimes="0;.44;.56;.94;1" dur="{odur}s" begin="{begin:.2f}s" repeatCount="indefinite"/></g>')
-        arc = f"M{rx} 0A{rx} {ry} 0 0 1 {-rx} 0"
-        front.append(g + f'<path d="{arc}" stroke="{col}" stroke-opacity=".12" stroke-width="5" stroke-linecap="round"/>'
-                     f'<path d="{arc}" stroke="{col}" stroke-opacity="{.5 if k == 2 else .8}" stroke-width="{[1.7, 1.3, 1.1][k]}"/>'
-                     f'<ellipse rx="5" ry=".9" fill="#FFFFFF" opacity="0">'
-                     f'<animateMotion path="{arc}" rotate="auto" keyPoints="0;0;1;1" keyTimes="0;.25;.75;1" calcMode="linear" dur="{[4.2, 3.1, 5.3][k]}s" repeatCount="indefinite"/>'
-                     f'<animate attributeName="opacity" values="0;0;.85;.85;0;0" keyTimes="0;.24;.3;.7;.76;1" dur="{[4.2, 3.1, 5.3][k]}s" repeatCount="indefinite"/></ellipse>'
-                     + "".join(sats) + "</g></g>")
-    out += back
-
-    # (a casca translúcida entra depois da metade de trás da rede, para dar profundidade)
-
-    # meridianos e paralelos 3D (pré-calculados), com pulsos de energia
-    def ring_path(points):
-        return "M" + "L".join(f"{fmt(round(x, 1))} {fmt(round(y, 1))}" for x, y, _ in points) + "Z"
-
-    seg = 30
-    wire = []
-    for lat in (-55, -28, 0, 28, 55):                      # paralelos: giram junto, mas a forma é estável
-        r = math.radians(lat)
-        pts = [project((R * math.cos(r) * math.cos(t), R * math.sin(r), R * math.cos(r) * math.sin(t)), 0)
-               for t in [2 * math.pi * i / seg for i in range(seg)]]
-        wire.append(f'<path d="{ring_path(pts)}" stroke="{NEON}" stroke-opacity="{.38 if lat == 0 else .2}"/>')
-    half = FRAMES // 2                                     # um meridiano se repete a cada meia volta
-    def meridian(m):
-        frames = []
-        for f_i in range(half + 1):
-            ang = math.pi * f_i / half + m * math.pi / 6
-            pts = [project((R * math.cos(t), R * math.sin(t), 0), ang)
-                   for t in [2 * math.pi * i / seg for i in range(seg)]]
-            frames.append(ring_path(pts))
-        return frames
-    mer = [meridian(m) for m in range(6)]                  # meridianos girando de verdade em 3D
-    for ms, col, op in (((0, 2, 3, 5), CYAN, .32), ((1, 4), PURPLE_E, .4)):
-        frames = ["".join(mer[m][f] for m in ms) for f in range(half + 1)]
-        wire.append(anim_path(f'stroke="{col}" stroke-opacity="{op}"', frames, dur / 2))
-
-    out += wire
-
-    # rede digital: nós na superfície ligados aos vizinhos
-    nodes = fib(34, R)
-    edges = set()
-    for i, p in enumerate(nodes):
-        near = sorted(range(len(nodes)), key=lambda j: sum((a - b) ** 2 for a, b in zip(p, nodes[j])))
-        for j in near[1:3]:
-            edges.add(tuple(sorted((i, j))))
-    tr = track(nodes, dur)
-    net = []
-    def edge_frames(tracks, pairs, frames):
-        return [" ".join(f"M{tracks[i][f][0]:.1f} {tracks[i][f][1]:.1f}L{tracks[j][f][0]:.1f} {tracks[j][f][1]:.1f}"
-                         for i, j in pairs) for f in range(frames + 1)]
-
-    def split_frames(tracks, pairs, frames, want_front):
-        """Arestas só da frente (ou só de trás); as outras viram segmentos de comprimento zero,
-        mantendo a mesma estrutura de caminho para a interpolação funcionar."""
-        res = []
-        for f in range(frames + 1):
-            parts = []
-            for i, j in pairs:
-                a, b = tracks[i][f], tracks[j][f]
-                if ((a[2] + b[2]) / 2 >= 0) == want_front:
-                    parts.append(f"M{a[0]:.1f} {a[1]:.1f}L{b[0]:.1f} {b[1]:.1f}")
-                else:
-                    parts.append(f"M{a[0]:.1f} {a[1]:.1f}L{a[0]:.1f} {a[1]:.1f}")
-            res.append(" ".join(parts))
-        return res
-
-    pairs = sorted(edges)
-    eb = split_frames(tr, pairs, FRAMES, False)
-    ef = split_frames(tr, pairs, FRAMES, True)
-    back_net = [f'<path stroke="{NEON}" stroke-opacity=".22" stroke-width=".7" d="{eb[0]}">'
-                f'<animate attributeName="d" values="{";".join(eb)}" dur="{dur}s" repeatCount="indefinite"/></path>']
-    net.append(f'<path stroke="{CYAN}" stroke-opacity=".5" stroke-width="1" d="{ef[0]}">'
-               f'<animate attributeName="d" values="{";".join(ef)}" dur="{dur}s" repeatCount="indefinite"/></path>')
-    def fade(z, lo, hi):                                   # 0 → 1 entre lo e hi (em unidades de R)
-        return min(1.0, max(0.0, (z / R - lo) / (hi - lo)))
-    size = lambda z: .9 + 2.0 * depth(z)                   # mais perto = maior
-    # nós do lado de trás: atrás da casca, menores e apagados; somem ao virar para a frente
-    back_net.append(anim_path(f'fill="{NEON}" fill-opacity=".45"',
-                              dot_frames(tr, lambda z: size(z) * (1 - fade(z, -.2, .2)), FRAMES), dur))
-    for col, pick in (("#FFFFFF", lambda i: i % 3 == 0 and i % 7 != 3), (CYAN, lambda i: i % 3 and i % 7 != 3),
-                      (PURPLE_E, lambda i: i % 7 == 3)):
-        sel = [t for i, t in enumerate(tr) if pick(i)]
-        net.append(anim_path(f'fill="{col}"', dot_frames(sel, lambda z: size(z) * fade(z, -.2, .2), FRAMES), dur))
-    out += back_net
-    # casca translúcida, luz interna e sombreamento de volume
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="url(#sphere)"/>')
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R * .8:.0f}" fill="url(#innerLight)">'
-               f'<animate attributeName="opacity" values=".7;1;.75;.95;.7" dur="6.5s" repeatCount="indefinite"/></circle>')
-    # camada interna: giroscópio de anéis finos girando em ritmos diferentes
-    for k2, (rr, tilt, spd, colr) in enumerate([(.66, 62, 18, NEON), (.58, -48, 24, PURPLE_E), (.5, 8, 14, CYAN)]):
-        out.append(f'<g><ellipse cx="{cx}" cy="{cy}" rx="{R * rr:.1f}" ry="{R * rr * .3:.1f}" stroke="{colr}" stroke-opacity=".28" '
-                   f'transform="rotate({tilt} {cx} {cy})"/>'
-                   f'<animateTransform attributeName="transform" type="rotate" values="0 {cx} {cy};{360 if k2 % 2 == 0 else -360} {cx} {cy}" '
-                   f'dur="{spd}s" repeatCount="indefinite"/></g>')
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="url(#shade)"/>')
-    out += net
-
-    # feixes de energia ligando o núcleo à rede da superfície
-    ray_nodes = (2, 9, 15, 22, 29)
-    rays = ["".join(f"M{cx} {cy}L{n1(tr[n][f][0])} {n1(tr[n][f][1])}" for n in ray_nodes) for f in range(FRAMES + 1)]
-    out.append(f'<path stroke="#BFF4FF" stroke-opacity=".3" d="{rays[0]}">'
-               f'<animate attributeName="d" values="{";".join(rays)}" dur="{dur}s" repeatCount="indefinite"/>'
-               f'<animate attributeName="opacity" values=".35;1;.35" dur="2.4s" repeatCount="indefinite"/></path>')
-
-    # núcleo: cristal octaédrico girando no sentido contrário + energia
-    rc = R * .3
-    octa = [(rc, 0, 0), (-rc, 0, 0), (0, rc, 0), (0, -rc, 0), (0, 0, rc), (0, 0, -rc)]
-    oedges = [(a, b) for a in range(6) for b in range(a + 1, 6) if a // 2 != b // 2]
-    otr = track(octa, 14, direction=-1, phase=.4)
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="30" fill="url(#coreGlow)" opacity=".55">'
-               f'<animate attributeName="r" values="24;34;24" dur="4.5s" repeatCount="indefinite"/>'
-               f'<animate attributeName="opacity" values=".45;.7;.45" dur="4.5s" repeatCount="indefinite"/></circle>')
-    of = edge_frames(otr, oedges, FRAMES)
-    out.append(f'<path stroke="#DDF4FF" stroke-width="1.1" stroke-opacity=".85" stroke-linejoin="round" d="{of[0]}">'
-               f'<animate attributeName="d" values="{";".join(of)}" dur="14s" repeatCount="indefinite"/></path>')
-    ri = rc * .5                                           # cristal interno, girando ao contrário e mais rápido
-    octi = [(ri, 0, 0), (-ri, 0, 0), (0, ri, 0), (0, -ri, 0), (0, 0, ri), (0, 0, -ri)]
-    oitr = track(octi, 9, direction=1, phase=1.2)
-    oif = edge_frames(oitr, oedges, FRAMES)
-    out.append(f'<path stroke="{CYAN}" stroke-width=".9" stroke-opacity=".9" d="{oif[0]}">'
-               f'<animate attributeName="d" values="{";".join(oif)}" dur="9s" repeatCount="indefinite"/></path>')
-    out.append(f'<g opacity=".7"><rect x="{cx - 16}" y="{cy - .6}" width="32" height="1.2" fill="url(#flare)"/>'
-               f'<rect x="{cx - .6}" y="{cy - 12}" width="1.2" height="24" fill="url(#flare)"/>'
-               f'<animateTransform attributeName="transform" type="rotate" values="0 {cx} {cy};45 {cx} {cy};0 {cx} {cy}" dur="10s" repeatCount="indefinite"/>'
-               f'<animate attributeName="opacity" values=".35;.85;.35" dur="3.4s" repeatCount="indefinite"/></g>')
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="3.2" fill="#FFFFFF">'
-               f'<animate attributeName="r" values="2.6;4;2.6" dur="2.2s" repeatCount="indefinite"/></circle>')
-
-    # partículas em uma casca externa, girando mais devagar e no sentido oposto (camada de profundidade)
-    shell = fib(16, R * 1.28)
-    str_ = track(shell, 40, direction=-1, phase=1.1)
-    for col, pick in ((CYAN, lambda i: i % 4 != 1), (PURPLE_E, lambda i: i % 4 == 1)):
-        sel = [t for i, t in enumerate(str_) if pick(i)]
-        out.append(anim_path(f'fill="{col}" fill-opacity=".8"',
-                             dot_frames(sel, lambda z: .35 + 1.25 * depth(z, 1.28), FRAMES), 40))
-
-    # contorno iluminado e reflexo suave
-    out.append(f'<ellipse cx="{cx - R * .38:.1f}" cy="{cy - R * .46:.1f}" rx="{R * .3:.1f}" ry="{R * .14:.1f}" '
-               f'fill="url(#spec)" transform="rotate(-28 {cx - R * .38:.1f} {cy - R * .46:.1f})"/>')
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R - 2}" stroke="{CYAN}" stroke-opacity=".1" stroke-width="5"/>')
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" stroke="url(#rim)" stroke-width="1.4">'
-               f'<animate attributeName="stroke-opacity" values=".85;1;.85" dur="5s" repeatCount="indefinite"/></circle>')
-    # anel de HUD
-    out.append(f'<g><circle cx="{cx}" cy="{cy}" r="{R + 22}" stroke="{NEON}" stroke-opacity=".3" stroke-dasharray="1 7"/>'
-               f'<path d="M{cx + R + 22} {cy}A{R + 22} {R + 22} 0 0 1 {cx} {cy + R + 22}" stroke="{CYAN}" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/>'
-               f'<path d="M{cx - R - 22} {cy}A{R + 22} {R + 22} 0 0 1 {cx - 18} {cy - R - 20}" stroke="{PURPLE_E}" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>'
-               f'<animateTransform attributeName="transform" type="rotate" values="0 {cx} {cy};360 {cx} {cy}" dur="34s" repeatCount="indefinite"/></g>')
-    out += front
-
-    # poeira luminosa flutuando ao redor
-    rnd = random.Random(11)
-    for g_i in range(3):                                   # cada grupo sobe e some junto, em fases diferentes
-        dd = (7.2, 8.6, 9.8)[g_i]
-        dots_ = []
-        for i in range(4):
-            col = PURPLE_E if (g_i + i) % 4 == 1 else (CYAN if i % 2 else NEON)
-            dots_.append(f'<circle cx="{cx + rnd.uniform(-170, 170):.0f}" cy="{cy + rnd.uniform(-10, 140):.0f}" '
-                         f'r="{rnd.uniform(.9, 1.9):.1f}" fill="{col}"/>')
-        out.append(f'<g>{"".join(dots_)}'
-                   f'<animateTransform attributeName="transform" type="translate" values="0 0;0 -70" dur="{dd}s" begin="{-g_i * 2.7:.1f}s" repeatCount="indefinite"/>'
-                   f'<animate attributeName="opacity" values="0;1;0" dur="{dd}s" begin="{-g_i * 2.7:.1f}s" repeatCount="indefinite"/></g>')
-    return out
 
 
 # ── 2. Separador e títulos de seção ─────────────────────────────────

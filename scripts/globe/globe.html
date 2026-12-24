@@ -1,0 +1,377 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Globo 3D do cabeçalho (Three.js). render.js chama window.renderAt(t) quadro a quadro; o loop fecha em LOOP segundos. -->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script src="node_modules/topojson-client/dist/topojson-client.min.js"></script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from "three";
+
+const P = new URLSearchParams(location.search);
+const W = +(P.get("w") || 800), H = +(P.get("h") || 720);
+const LOOP = +(P.get("loop") || 32);             // segundos de um giro completo (loop perfeito)
+const PAL = { blue: 0x258BFF, cyan: 0x39DDF5, violet: 0x7955FF, magenta: 0xE34DCE };
+
+// ---------- aleatório determinístico ----------
+let seed = 20261223;
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+const pick = a => a[Math.floor(rnd() * a.length)];
+
+// ---------- renderer / cena ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);   // preto puro: o compose.py soma a cena ao fundo do card
+const camera = new THREE.PerspectiveCamera(30, W / H, .1, 100);
+camera.position.set(0, 1.3, 6.05);
+camera.lookAt(0, .02, 0);
+
+// ---------- máscara de terra (equiretangular) ----------
+const MW = 4096, MH = 2048;
+function landCanvas() {
+  const topo = window.__land;
+  const geo = topojson.feature(topo, topo.objects.land);
+  const c = document.createElement("canvas"); c.width = MW; c.height = MH;
+  const g = c.getContext("2d");
+  g.fillStyle = "#000"; g.fillRect(0, 0, MW, MH); g.fillStyle = "#fff";
+  const X = lon => (lon + 180) / 360 * MW, Y = lat => (90 - lat) / 180 * MH;
+  const polys = geo.features.flatMap(f => f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates);
+  for (const poly of polys) {
+    g.beginPath();
+    for (const ring of poly) {
+      // desembrulha a longitude para não riscar o mapa no antimeridiano
+      const pts = []; let off = 0, prev = ring[0][0];
+      for (const [lon, lat] of ring) { if (lon - prev > 180) off -= 360; if (prev - lon > 180) off += 360; prev = lon; pts.push([lon + off, lat]); }
+      const span = pts[pts.length - 1][0] - pts[0][0];
+      if (Math.abs(span) > 300) { // anel que dá a volta no polo (Antártida)
+        const pole = pts[0][1] < 0 ? -90 : 90;
+        pts.push([pts[pts.length - 1][0], pole], [pts[0][0], pole]);
+      }
+      for (const sh of [-360, 0, 360]) {
+        pts.forEach(([lon, lat], i) => i ? g.lineTo(X(lon + sh), Y(lat)) : g.moveTo(X(lon + sh), Y(lat)));
+        g.closePath();
+      }
+    }
+    g.fill("evenodd");
+  }
+  const c2 = document.createElement("canvas"); c2.width = MW; c2.height = MH;
+  const g2 = c2.getContext("2d"); g2.filter = "blur(2.2px)"; g2.drawImage(c, 0, 0);
+  return c2;
+}
+
+// ruído suave para o relevo
+function hash(x, y, z) { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); }
+function vnoise(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = t => t * t * (3 - 2 * t), a = u(xf), b = u(yf), c = u(zf);
+  let r = 0;
+  for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 2; dy++) for (let dz = 0; dz < 2; dz++)
+    r += hash(xi + dx, yi + dy, zi + dz) * (dx ? a : 1 - a) * (dy ? b : 1 - b) * (dz ? c : 1 - c);
+  return r;
+}
+const fbm = (x, y, z) => vnoise(x, y, z) * .55 + vnoise(x * 2.1, y * 2.1, z * 2.1) * .3 + vnoise(x * 4.3, y * 4.3, z * 4.3) * .15;
+
+const ll2v = (lat, lon, r = 1) => {
+  const p = (90 - lat) * Math.PI / 180, t = (lon + 180) * Math.PI / 180;
+  return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t));
+};
+
+const earth = new THREE.Group();
+earth.rotation.z = THREE.MathUtils.degToRad(-14);   // leve inclinação do eixo
+scene.add(earth);
+const spin = new THREE.Group(); earth.add(spin);
+
+// Superfície tecnológica: o planeta é uma esfera de grafite com "terras" feitas de
+// colunas hexagonais (torres de dados) sobre uma malha de Fibonacci, e um "oceano" de pontos.
+// O contorno dos continentes só orienta a distribuição; não é um mapa.
+function fibonacci(n) {
+  const out = [], g = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i + .5) / n * 2, r = Math.sqrt(1 - y * y), th = g * i;
+    out.push(new THREE.Vector3(Math.cos(th) * r, y, Math.sin(th) * r));
+  }
+  return out;
+}
+const solids = [];   // esfera do planeta: máscara de oclusão do compose.py (a silhueta é a mesma em todo quadro)
+function buildGlobe(mask) {
+  const g = mask.getContext("2d"); const data = g.getImageData(0, 0, MW, MH).data;
+  const landAt = v => {
+    const lat = Math.asin(v.y) * 180 / Math.PI;
+    let lon = Math.atan2(v.z, -v.x) * 180 / Math.PI - 180; if (lon < -180) lon += 360;
+    const x = Math.round((lon + 180) / 360 * (MW - 1)), y = Math.round((90 - lat) / 180 * (MH - 1));
+    return data[(y * MW + x) * 4] / 255;
+  };
+  // núcleo: esfera escura e acetinada
+  const core = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 80),
+    new THREE.MeshStandardMaterial({ color: 0x12191B, roughness: .68, metalness: .3 }));
+  core.receiveShadow = true; spin.add(core); solids.push(core);
+
+  // torres hexagonais nas terras
+  const pts = fibonacci(15000), land = pts.filter(v => landAt(v) > .5);
+  const hex = new THREE.CylinderGeometry(.0128, .0128, 1, 6, 1); hex.translate(0, .5, 0);
+  const mat = new THREE.MeshStandardMaterial({ roughness: .62, metalness: .35 });
+  const inst = new THREE.InstancedMesh(hex, mat, land.length);
+  inst.castShadow = true; inst.receiveShadow = true;
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
+  const lit = [];
+  land.forEach((v, i) => {
+    const n = fbm(v.x * 5 + 7, v.y * 5, v.z * 5);
+    let h = .006 + Math.pow(n, 3) * .07;
+    if (rnd() < .025) h += .03 + rnd() * .05;                     // algumas torres altas
+    q.setFromUnitVectors(up, v);
+    m4.compose(v.clone().multiplyScalar(.998), q, new THREE.Vector3(1, h, 1));
+    inst.setMatrixAt(i, m4);
+    c.setHex(0x4A5759).lerp(new THREE.Color(0x7E8D8A), Math.min(1, n * 1.1));
+    inst.setColorAt(i, c);
+    if (rnd() < .09) lit.push([v, h]);
+  });
+  spin.add(inst);
+  // topos acesos (dados ativos)
+  const cap = new THREE.CircleGeometry(.0105, 6); cap.rotateX(-Math.PI / 2);
+  for (const [col, list] of [[PAL.cyan, lit.filter((_, i) => i % 3)], [PAL.blue, lit.filter((_, i) => !(i % 3))]]) {
+    const im = new THREE.InstancedMesh(cap, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false }), list.length);
+    list.forEach(([v, h], i) => { q.setFromUnitVectors(up, v); m4.compose(v.clone().multiplyScalar(.999 + h + .0015), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m4); });
+    spin.add(im);
+  }
+  // oceano digital: malha de pontos
+  const sea = fibonacci(20000).filter(v => landAt(v) < .35);
+  const sp = new Float32Array(sea.length * 3); sea.forEach((v, i) => sp.set([v.x * 1.003, v.y * 1.003, v.z * 1.003], i * 3));
+  const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sp, 3));
+  // pontos somem na borda (senão viram uma faixa clara no contorno)
+  spin.add(new THREE.Points(sg, new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    vertexShader: `varying float f; void main(){ vec4 p = modelViewMatrix*vec4(position,1.); vec3 n = normalize(normalMatrix*position); f = clamp(dot(n, normalize(-p.xyz)), 0., 1.); gl_PointSize = 1.8; gl_Position = projectionMatrix*p; }`,
+    fragmentShader: `varying float f; void main(){ float d = length(gl_PointCoord-.5); if (d > .5) discard; gl_FragColor = vec4(vec3(.145,.545,1.) * .42 * smoothstep(.05,.45,f), 1.); }` })));
+}
+
+// anéis orbitais com partículas (giram em velocidades inteiras por volta: o loop fecha)
+const orbits = [];
+function orbitRings() {
+  const defs = [[1.32, 62, 18, PAL.cyan, 2], [1.46, -48, -30, PAL.violet, -1], [1.24, 12, 75, PAL.blue, 3]];
+  for (const [r, tiltX, tiltZ, col, speed] of defs) {
+    const grp = new THREE.Group(); grp.rotation.set(THREE.MathUtils.degToRad(tiltX), 0, THREE.MathUtils.degToRad(tiltZ));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, .0016, 6, 360), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false }));
+    grp.add(ring);
+    const sats = [];
+    for (let k = 0; k < 3; k++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+      s.scale.setScalar(.07); grp.add(s); sats.push([s, k / 3 + rnd() * .1]);
+    }
+    // pontinhos ao longo do anel
+    const dots = new Float32Array(90 * 3);
+    for (let k = 0; k < 90; k++) { const a = k / 90 * 6.2832; dots.set([Math.cos(a) * r, Math.sin(a) * r, 0], k * 3); }
+    const dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.BufferAttribute(dots, 3));
+    grp.add(new THREE.Points(dg, new THREE.PointsMaterial({ color: col, size: 1.6, sizeAttenuation: false, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })));
+    earth.add(grp); orbits.push({ grp, sats, r, speed });
+  }
+}
+
+// ---------- luzes ----------
+scene.add(new THREE.AmbientLight(0x6a7f9a, .35));
+const key = new THREE.DirectionalLight(0xffffff, 2.6);
+key.position.set(-3.2, 2.6, 3.0); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: .5, far: 10 });
+key.shadow.bias = -.0006; key.shadow.normalBias = .01;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x39DDF5, .9); rim.position.set(3, .6, -2.5); scene.add(rim);
+const rim2 = new THREE.DirectionalLight(0x7955FF, .55); rim2.position.set(-2.5, -1.5, -2); scene.add(rim2);
+
+// ---------- atmosfera ----------
+function atmosphere() {
+  const outer = new THREE.Mesh(new THREE.SphereGeometry(1.16, 128, 64), new THREE.ShaderMaterial({
+    side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { c1: { value: new THREE.Color(PAL.blue) }, c2: { value: new THREE.Color(PAL.cyan) } },
+    vertexShader: `varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix*normal); vec4 p = modelViewMatrix*vec4(position,1.); vP = p.xyz; gl_Position = projectionMatrix*p; }`,
+    fragmentShader: `uniform vec3 c1; uniform vec3 c2; varying vec3 vN; varying vec3 vP;
+      void main(){ float f = dot(normalize(-vP), vN); float a = pow(clamp(f + .30, 0., 1.), 7.) * .9; vec3 c = mix(c1, c2, smoothstep(.2,.9,a)); gl_FragColor = vec4(c * a * .9, 1.); }`
+  }));
+  scene.add(outer);
+  const inner = new THREE.Mesh(new THREE.SphereGeometry(1.035, 128, 64), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { c: { value: new THREE.Color(PAL.blue) } },
+    vertexShader: `varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix*normal); vec4 p = modelViewMatrix*vec4(position,1.); vP = p.xyz; gl_Position = projectionMatrix*p; }`,
+    fragmentShader: `uniform vec3 c; varying vec3 vN; varying vec3 vP;
+      void main(){ float f = 1. - max(dot(normalize(-vP), vN), 0.); float a = pow(f, 4.5) * .55; gl_FragColor = vec4(c * a, 1.); }`
+  }));
+  scene.add(inner);
+}
+
+// ---------- grade de latitude/longitude (bem discreta) ----------
+function graticule() {
+  const pts = [];
+  for (let lat = -75; lat <= 75; lat += 15) for (let lo = -180; lo < 180; lo += 2) pts.push(ll2v(lat, lo, 1.004), ll2v(lat, lo + 2, 1.004));
+  for (let lo = -180; lo < 180; lo += 15) for (let la = -88; la < 88; la += 2) pts.push(ll2v(la, lo, 1.004), ll2v(la + 2, lo, 1.004));
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  spin.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: PAL.cyan, transparent: true, opacity: .035, blending: THREE.AdditiveBlending, depthWrite: false })));
+}
+
+// ---------- estrelas e poeira ----------
+const twinkle = [];
+function stars() {
+  const n = 1400, pos = new Float32Array(n * 3), ph = new Float32Array(n), sz = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const d = new THREE.Vector3(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize().multiplyScalar(12 + rnd() * 18);
+    if (d.z > 2) d.z = -d.z;
+    pos.set([d.x, d.y, d.z], i * 3); ph[i] = rnd() * 6.283; sz[i] = .6 + Math.pow(rnd(), 4) * 2.4;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("ph", new THREE.BufferAttribute(ph, 1));
+  g.setAttribute("sz", new THREE.BufferAttribute(sz, 1));
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 } },
+    vertexShader: `attribute float ph; attribute float sz; uniform float t; varying float a;
+      void main(){ a = .35 + .65 * (.5 + .5*sin(t*6.2831/${LOOP.toFixed(1)}*3. + ph)); gl_PointSize = sz * 1.5; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `varying float a; void main(){ float d = length(gl_PointCoord-.5); float s = smoothstep(.5,.0,d); gl_FragColor = vec4(vec3(.75,.85,1.)*s*a*.8, 1.); }`
+  });
+  scene.add(new THREE.Points(g, m)); twinkle.push(m);
+}
+
+// ---------- cidades (nós da rede) ----------
+const CITIES = [
+  [40.7, -74], [37.8, -122.4], [34.1, -118.2], [41.9, -87.6], [47.6, -122.3], [43.7, -79.4], [45.5, -73.6], [25.8, -80.2], [19.4, -99.1], [29.8, -95.4],
+  [-23.5, -46.6], [-22.9, -43.2], [-34.6, -58.4], [-33.4, -70.6], [4.7, -74.1], [-12.0, -77.0], [-15.8, -47.9], [-3.1, -60.0], [10.5, -66.9],
+  [51.5, -.1], [48.9, 2.35], [52.5, 13.4], [40.4, -3.7], [41.9, 12.5], [52.4, 4.9], [59.3, 18.1], [55.8, 37.6], [50.1, 8.7], [38.7, -9.1], [60.2, 24.9], [47.5, 19.0],
+  [41.0, 29.0], [30.0, 31.2], [6.5, 3.4], [-1.3, 36.8], [-26.2, 28.0], [-33.9, 18.4], [33.6, -7.6], [9.0, 38.7], [24.7, 46.7], [25.2, 55.3], [35.7, 51.4],
+  [28.6, 77.2], [19.1, 72.9], [12.97, 77.6], [23.8, 90.4], [13.8, 100.5], [1.35, 103.8], [-6.2, 106.8], [14.6, 121.0], [22.3, 114.2], [31.2, 121.5],
+  [39.9, 116.4], [37.6, 127.0], [35.7, 139.7], [34.7, 135.5], [25.0, 121.5], [-33.9, 151.2], [-37.8, 145.0], [-36.8, 174.8], [64.1, -21.9],
+  [61.2, -149.9], [21.3, -157.9], [-8.8, 13.2], [55.0, 82.9], [43.2, 76.9], [3.1, 101.7], [-31.9, 115.9], [49.3, -123.1], [39.7, -104.9], [33.7, -84.4]
+];
+const cityV = CITIES.map(([la, lo]) => ll2v(la, lo, 1.02));
+
+// textura de brilho redonda
+function glowTex() {
+  const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.25, "rgba(255,255,255,.55)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t;
+}
+const GLOW = glowTex();
+function ringTex() {
+  const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
+  g.strokeStyle = "#fff"; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 52, 0, 6.283); g.stroke();
+  const t = new THREE.CanvasTexture(c); return t;
+}
+const RING = ringTex();
+
+// nós luminosos fixos nas cidades
+const nodes = [];
+function cityNodes() {
+  cityV.forEach((v, i) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: i % 3 ? PAL.cyan : PAL.blue, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    s.position.copy(v); s.scale.setScalar(.035); spin.add(s); nodes.push({ s, ph: rnd() * 6.283 });
+  });
+}
+
+// ---------- arcos de conexão ----------
+const arcVS = `attribute float u; varying float vu; varying vec3 vW;
+  void main(){ vu = u; vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
+const arcFS = `uniform vec3 col; uniform float head; uniform float tail; uniform float alpha; uniform float boost; varying float vu; varying vec3 vW;
+  void main(){
+    if (vu > head || vu < tail) discard;
+    float k = (vu - tail) / max(head - tail, 1e-4);
+    float a = pow(k, 1.6) * alpha;
+    vec3 c = mix(col, vec3(1.), pow(k, 12.) * .7);
+    gl_FragColor = vec4(c * a * boost, 1.);
+  }`;
+function arcCurve(a, b) {
+  const ang = a.angleTo(b), alt = .035 + ang * .12;
+  const pts = []; const N = 96;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const v = new THREE.Vector3().copy(a).normalize().lerp(b.clone().normalize(), t);
+    // slerp
+    const s = Math.sin(ang), w1 = Math.sin((1 - t) * ang) / s, w2 = Math.sin(t * ang) / s;
+    v.copy(a).normalize().multiplyScalar(w1).add(b.clone().normalize().multiplyScalar(w2));
+    pts.push(v.multiplyScalar(1.02 + Math.sin(Math.PI * t) * alt));
+  }
+  return new THREE.CatmullRomCurve3(pts);
+}
+function uAttr(geo, segs, radial) {
+  const n = geo.attributes.position.count, u = new Float32Array(n);
+  for (let i = 0; i <= segs; i++) for (let j = 0; j <= radial; j++) u[i * (radial + 1) + j] = i / segs;
+  geo.setAttribute("u", new THREE.BufferAttribute(u, 1));
+}
+const arcs = [];
+function buildArcs(count) {
+  const cols = [PAL.blue, PAL.blue, PAL.cyan, PAL.cyan, PAL.violet, PAL.magenta];
+  for (let k = 0; k < count; k++) {
+    let ia = Math.floor(rnd() * cityV.length), ib;
+    do { ib = Math.floor(rnd() * cityV.length); } while (ib === ia || cityV[ia].angleTo(cityV[ib]) < .25 || cityV[ia].angleTo(cityV[ib]) > 2.4);
+    const curve = arcCurve(cityV[ia], cityV[ib]);
+    const col = new THREE.Color(pick(cols));
+    const mk = (r, boost) => {
+      const geo = new THREE.TubeGeometry(curve, 160, r, 6, false); uAttr(geo, 160, 6);
+      const mat = new THREE.ShaderMaterial({ vertexShader: arcVS, fragmentShader: arcFS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        uniforms: { col: { value: col }, head: { value: 0 }, tail: { value: 0 }, alpha: { value: 1 }, boost: { value: boost } } });
+      const m = new THREE.Mesh(geo, mat); m.visible = false; spin.add(m); return m;
+    };
+    const core = mk(.0048, 1.7), halo = mk(.016, .34);
+    const pk = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    pk.scale.setScalar(.075); pk.visible = false; spin.add(pk);
+    const pk2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xffffff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    pk2.scale.setScalar(.028); pk2.visible = false; spin.add(pk2);
+    const ring = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: RING, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    const dst = cityV[ib].clone(); ring.position.copy(dst.clone().multiplyScalar(1.001)); ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), dst.clone().normalize()); ring.visible = false; spin.add(ring);
+    const ring0 = ring.clone(); ring0.material = ring.material.clone(); ring0.position.copy(cityV[ia].clone().multiplyScalar(1.001)); ring0.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), cityV[ia].clone().normalize()); spin.add(ring0);
+    const travel = 1.4 + rnd() * 3.2, len = .25 + rnd() * .5;
+    arcs.push({ curve, core, halo, pk, pk2, ring, ring0, t0: rnd() * LOOP, travel, len, life: travel * (1 + len) + .9 });
+  }
+}
+
+// ---------- quadro no instante t (determinístico, loop perfeito) ----------
+// silhueta do planeta (branco no preto): o compose.py apaga o fundo atrás dela
+window.renderMask = (t) => {
+  window.renderAt(t);
+  const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const hidden = [];
+  scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isSprite || o.isLine) && !solids.includes(o) && o.visible) { o.visible = false; hidden.push(o); } });
+  scene.overrideMaterial = white; renderer.toneMapping = THREE.NoToneMapping;
+  renderer.render(scene, camera);
+  scene.overrideMaterial = null; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  hidden.forEach(o => o.visible = true);
+};
+
+window.renderAt = (t) => {
+  spin.rotation.y = -t / LOOP * Math.PI * 2 + 1.0;
+  twinkle.forEach(m => m.uniforms.t.value = t);
+  nodes.forEach(n => n.s.material.opacity = .45 + .4 * (.5 + .5 * Math.sin(t / LOOP * 6.2831 * 4 + n.ph)));
+  for (const o of orbits) for (const [sp, ph] of o.sats) { const a = (ph + o.speed * t / LOOP) * 6.2832; sp.position.set(Math.cos(a) * o.r, Math.sin(a) * o.r, 0); }
+  for (const a of arcs) {
+    const lt = ((t - a.t0) % LOOP + LOOP) % LOOP;
+    const on = lt < a.life;
+    a.core.visible = a.halo.visible = a.pk.visible = a.pk2.visible = on; a.ring.visible = a.ring0.visible = false;
+    if (lt < .7) { // pulso de saída
+      const k = lt / .7; a.ring0.visible = true; a.ring0.scale.setScalar(.02 + k * .07); a.ring0.material.opacity = (1 - k) * .8;
+    }
+    if (!on) continue;
+    const p = lt / a.travel;                       // cabeça anda 0→1, depois a cauda alcança
+    const head = Math.min(1, p), tail = Math.max(0, p - a.len) ;
+    const fade = Math.min(1, lt / .25) * (lt > a.life - .9 ? Math.max(0, (a.life - lt) / .9) : 1);
+    for (const m of [a.core, a.halo]) { m.material.uniforms.head.value = head; m.material.uniforms.tail.value = Math.min(tail, 1); m.material.uniforms.alpha.value = fade; }
+    if (p <= 1) { const q = a.curve.getPointAt(head); a.pk.position.copy(q); a.pk2.position.copy(q); }
+    else { a.pk.visible = a.pk2.visible = false; }
+    const arr = lt - a.travel;
+    if (arr > 0 && arr < 1.1) { const k = arr / 1.1; a.ring.visible = true; a.ring.scale.setScalar(.02 + k * .11); a.ring.material.opacity = (1 - k) * .9; }
+    if (tail >= 1) a.core.visible = a.halo.visible = false;
+  }
+  renderer.render(scene, camera);
+};
+
+const topo = await (await fetch("node_modules/world-atlas/land-50m.json")).json();
+window.__land = topo;
+const mask = landCanvas();
+buildGlobe(mask);
+atmosphere(); stars(); orbitRings(); cityNodes(); buildArcs(+(P.get("arcs") || 240));
+window.renderAt(0);
+window.READY = true;
+</script></body></html>

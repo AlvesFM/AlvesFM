@@ -1,9 +1,10 @@
 # Como o perfil é gerado
 
-Tudo o que aparece no README é SVG feito por estes scripts. O texto dos SVGs é
+Quase tudo o que aparece no README é SVG feito por estes scripts. O texto dos SVGs é
 desenhado como vetor (com as fontes Sora e JetBrains Mono, licença OFL), então a
 tipografia fica igual em qualquer navegador e no app do GitHub. Não há JavaScript
 nem CSS externo: as animações são SVG nativo e funcionam dentro das regras do GitHub.
+A exceção é o globo 3D do topo, que é um vídeo curto em AVIF animado (veja abaixo).
 
 | Arquivo | O que faz |
 | --- | --- |
@@ -12,6 +13,7 @@ nem CSS externo: as animações são SVG nativo e funcionam dentro das regras do
 | `svgkit.py` | Paleta ALVESFM, molduras de vidro e o desenho de texto. |
 | `icons.py` | Ícones. Logos de Simple Icons (CC0) em `icons/`; ChatGPT, Antigravity, SQL, Power BI e Excel usam glifos próprios. |
 | `build_fonts.py` | Converte as fontes de `fonts/` em `glyphs.json`. Só precisa rodar se trocar a fonte. |
+| `globe/` | Globo 3D do topo: cena Three.js (`globe.html`), renderização quadro a quadro (`render.js`) e montagem do card em AVIF (`compose.py`). |
 
 ## Editar
 
@@ -21,6 +23,22 @@ python scripts/generate_stats.py --placeholder   # recria os cartões "sincroniz
 ```
 
 Nenhuma dependência além do Python 3.10+. (`build_fonts.py` precisa de `pip install fonttools brotli`.)
+
+## Globo 3D
+
+O GitHub não roda JavaScript no README, então a cena Three.js é renderizada fora
+dele, quadro a quadro, e vira um loop perfeito de 32 s em AVIF animado
+(`assets/globe.avif`, ~1 MB). No README ele fica ao lado do cabeçalho (60% + 40%).
+
+```sh
+cd scripts/globe
+npm install                 # three, world-atlas, topojson-client (+ playwright)
+node render.js 20 32        # 640 quadros em frames/ (WebGL por software, ~2 min)
+python3 compose.py 20 40    # fundo + HUD + quadros → assets/globe.avif e globe.png
+```
+
+Precisa de Node 18+, Chromium do Playwright, Python com numpy e Pillow, e ffmpeg com
+libaom-av1. Depois de trocar o globo, suba o `?v=` no README para furar o cache.
 
 ## Novo projeto
 
