@@ -1,4 +1,4 @@
-"""Monta a metade do globo do cartão do topo: fundo + quadros do Three.js + HUD.
+"""Monta a metade do globo do cartão do topo: fundo + quadros do Three.js + cantos de HUD.
 
 Uso (depois de `node render.js`):  python3 compose.py [fps] [crf]
 Saída: assets/globe.avif (AVIF animado, 500×450, mostrado a 400×360 ao lado do
@@ -13,7 +13,6 @@ globo é somado ao fundo em modo "screen": a cena foi renderizada sobre preto pu
 então o que é brilho (atmosfera, conexões, estrelas) se soma ao fundo. Atrás do
 planeta o fundo é apagado pela silhueta que o render.js salva (mask-globe.png).
 """
-import math
 import pathlib
 import subprocess
 import sys
@@ -49,9 +48,6 @@ def overlay():
     d = Doc(W, H, "Globo · HUD")
     d.define(*card_defs())
     parts = card_corners([(W - 20, -1)])
-    parts.append(d.text("GLOBAL NETWORK", 46, 47, MONO_MED, 10.5, TEXT_2, ls=2.6))
-    live_w = d.measure("LIVE", MONO_BOLD, 10.5, 2.6)
-    parts.append(d.text("LIVE", W - 34 - live_w, 47, MONO_BOLD, 10.5, "#BFE3FF", ls=2.6))
     parts.append(card_border(X0))
     d.add(*parts)
     return d
@@ -78,16 +74,6 @@ def rasterize(docs):
           + "await b.close();})();")
     subprocess.run(["node", "-e", js], check=True, cwd=HERE)
     return {name: np.asarray(Image.open(o).convert("RGBA")) for name, (_, o) in zip(docs, paths)}
-
-
-def dot(img, cx, cy, r, color, alpha):
-    """Ponto luminoso que pulsa (desenhado direto no quadro, em 2x)."""
-    y0, y1, x0, x1 = int((cy - r * 3) * S), int((cy + r * 3) * S), int((cx - r * 3) * S), int((cx + r * 3) * S)
-    yy, xx = np.mgrid[y0:y1, x0:x1]
-    dist = np.hypot(xx - cx * S, yy - cy * S) / (r * S)
-    a = (np.clip(1.2 - dist, 0, 1) + np.clip(1 - dist / 3, 0, 1) * .35) * alpha
-    reg = img[y0:y1, x0:x1, :3].astype(np.float32)
-    img[y0:y1, x0:x1, :3] = (reg + (np.array(color, np.float32) - reg) * np.clip(a, 0, 1)[..., None]).astype(np.uint8)
 
 
 def main():
@@ -119,9 +105,6 @@ def main():
         rgb = 255 - (255 - bg) * (255 - g) // 255                      # screen
         rgb = (rgb * (255 - hud_a) + hud_rgb * hud_a) // 255           # HUD por cima
         out = np.dstack([rgb.astype(np.uint8), card_a])
-        pulse = .55 + .45 * math.sin(2 * math.pi * i / n * 16) ** 2     # 16 pulsos por volta: o loop fecha certinho
-        dot(out, 36, 43.5, 2.6, (0x39, 0xDD, 0xF5), pulse)
-        dot(out, W - 26, 43.5, 2.6, (0xE3, 0x4D, 0xCE), 1.45 - pulse)
         if i == 0:
             Image.fromarray(out).save(POSTER)
         ff.stdin.write(np.ascontiguousarray(out).tobytes())
