@@ -214,7 +214,6 @@ def header():
         card_clip(0),
         gradient("scan", [(0, CYAN, 0), (.5, CYAN, .5), (1, CYAN, 0)]),
         gradient("shine", [(0, "#fff", 0), (.5, "#fff", .85), (1, "#fff", 0)]),
-        gradient("chipFill", [(0, BLUE_2, .75), (1, NEON, .45)]),
     )
     bg = [card_background(0)]
 
@@ -222,11 +221,9 @@ def header():
     x0 = 64
     brand_w = d.measure(NAME, SANS_BLACK, NAME_SIZE, 1)
     text = [
-        # destaque: estudante de ADS
-        f'<rect x="{x0}" y="56" width="{fmt(d.measure(STUDENT, MONO_BOLD, 14, 3) + 50)}" height="34" rx="17" '
-        f'fill="url(#chipFill)" stroke="{CYAN}" stroke-opacity=".7"/>',
-        f'<circle cx="{x0 + 19}" cy="73" r="4.5" fill="{CYAN}"><animate attributeName="opacity" values="1;.35;1" dur="2.4s" repeatCount="indefinite"/></circle>',
-        d.text(STUDENT, x0 + 33, 78, MONO_BOLD, 14, TEXT, ls=3),
+        # destaque: estudante de ADS (sem bolha: só o ponto e o texto)
+        f'<circle cx="{x0 + 4.5}" cy="73" r="4.5" fill="{CYAN}"><animate attributeName="opacity" values="1;.35;1" dur="2.4s" repeatCount="indefinite"/></circle>',
+        d.text(STUDENT, x0 + 19, 78, MONO_BOLD, 14, TEXT, ls=3),
         # nome com gradiente e reflexo passando (texto vetorial, nítido em qualquer tela)
         d.gradient_text(NAME, x0 - 3, 166, "gBrand", SANS_BLACK, NAME_SIZE, ls=1, shine=True),
         # cargo
