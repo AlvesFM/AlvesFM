@@ -1,7 +1,7 @@
 """Monta a metade do globo do cartão do topo: fundo + quadros do Three.js + HUD.
 
 Uso (depois de `node render.js`):  python3 compose.py [fps] [crf]
-Saída: assets/globe.avif (AVIF animado, 600×540, mostrado a 400×360 ao lado do
+Saída: assets/globe.avif (AVIF animado, 500×450, mostrado a 400×360 ao lado do
 cabeçalho) e assets/globe.png (primeiro quadro, para navegador sem AVIF).
 
 AVIF (AV1) e não WebP/GIF: o AV1 aproveita o quadro anterior, e o globo inteiro
@@ -33,8 +33,8 @@ OUT = HERE.parent.parent / "assets" / "globe.avif"
 POSTER = OUT.with_suffix(".png")
 FPS = int(sys.argv[1]) if len(sys.argv) > 1 else 20
 CRF = int(sys.argv[2]) if len(sys.argv) > 2 else 40
-OUT_SCALE = float(sys.argv[3]) if len(sys.argv) > 3 else 1.5   # densidade final (1.5x = 600×540)
-GOP = int(sys.argv[4]) if len(sys.argv) > 4 else FPS            # um quadro-chave por segundo
+OUT_SCALE = float(sys.argv[3]) if len(sys.argv) > 3 else 1.25  # densidade final (1.25x = 500×450)
+GOP = int(sys.argv[4]) if len(sys.argv) > 4 else FPS // 2       # um quadro-chave a cada meio segundo
 X0 = HEADER_W            # o globo é a fatia x 600–1000 do cartão do topo (ver build_assets.py)
 
 
@@ -108,7 +108,7 @@ def main():
          # cor e transparência (cantos arredondados) vão em dois fluxos AV1 no mesmo AVIF
          "-filter_complex", f"[0:v]scale={round(W * OUT_SCALE)}:{round(H * OUT_SCALE)}:flags=lanczos,format=yuva420p,split[c][a];[a]alphaextract[al]",
          "-map", "[c]", "-map", "[al]",
-         # quadro-chave a cada segundo: o navegador toca o AVIF animado como imagem e,
+         # quadros-chave frequentes: o navegador toca o AVIF animado como imagem e,
          # com um GOP de 640 quadros, precisava refazer muita decodificação (travava no iPhone)
          "-c:v", "libaom-av1", "-crf", str(CRF), "-b:v", "0", "-g", str(GOP), "-keyint_min", str(GOP),
          "-cpu-used", "5", "-row-mt", "1", "-loop", "0", str(OUT)],

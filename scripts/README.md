@@ -28,13 +28,13 @@ Nenhuma dependência além do Python 3.10+. (`build_fonts.py` precisa de `pip in
 
 O GitHub não roda JavaScript no README, então a cena Three.js é renderizada fora
 dele, quadro a quadro, e vira um loop perfeito de 32 s em AVIF animado
-(`assets/globe.avif`, ~1,5 MB, 600×540, um quadro-chave por segundo). No README ele fica ao lado do cabeçalho (60% + 40%).
+(`assets/globe.avif`, ~1,4 MB, 500×450, um quadro-chave a cada meio segundo). No README ele fica ao lado do cabeçalho (60% + 40%).
 
 ```sh
 cd scripts/globe
 npm install                 # three, world-atlas, topojson-client (+ playwright)
 node render.js 20 32        # 640 quadros em frames/ (WebGL por software, ~2 min)
-python3 compose.py 20 40 1.5 20   # fps, crf, escala, GOP → assets/globe.avif e globe.png
+python3 compose.py 20 40   # fps, crf (escala 1.25x e GOP de meio segundo por padrão) → assets/globe.avif e globe.png
 ```
 
 Precisa de Node 18+, Chromium do Playwright, Python com numpy e Pillow, e ffmpeg com

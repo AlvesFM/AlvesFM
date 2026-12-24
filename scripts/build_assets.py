@@ -45,6 +45,18 @@ GROUPS = [
     ("ANÁLISE DE DADOS", [("powerbi", "Power BI"), ("excel", "Excel")]),
 ]
 
+# Certificações escolhidas entre as que o Felipe enviou (as de maior peso).
+# Dados copiados dos certificados; o badge da IBM é verificável no Credly.
+CERTS = [
+    dict(key="shield", issuer="IBM SKILLSBUILD", title=["Cybersecurity", "Fundamentals"],
+         meta="BADGE DIGITAL", date="DEZ 2026", verified=True),
+    dict(key="spark", issuer="FUNDAÇÃO BRADESCO · MICROSOFT", title=["Fluência em", "Inteligência Artificial"],
+         meta="CURSO · 4 H", date="DEZ 2026"),
+    dict(key="prompt", issuer="IBM SKILLSBUILD", title=["Generating Effective", "Prompts for AI"],
+         meta="CURSO · 4 H 40 MIN", date="DEZ 2026"),
+]
+CREDLY_URL = "https://www.credly.com/badges/351bf0d4-d564-41b2-a973-027ce0169945"
+
 PROJECTS = [
     {
         "slug": "torvya",
@@ -90,8 +102,9 @@ SECTIONS = [
     ("01", "WHOAMI", "Sobre mim", "sobre"),
     ("02", "TOOLKIT", "IA & Tecnologias", "stack"),
     ("03", "SELECTED WORK", "Projetos em destaque", "projetos"),
-    ("04", "ACTIVITY", "Estatísticas no GitHub", "estatisticas"),
-    ("05", "CONNECT", "Vamos conversar", "contato"),
+    ("04", "CREDENTIALS", "Certificações", "certificacoes"),
+    ("05", "ACTIVITY", "Estatísticas no GitHub", "estatisticas"),
+    ("06", "CONNECT", "Vamos conversar", "contato"),
 ]
 
 
@@ -569,6 +582,45 @@ def button(name, label, ico, primary=False):
     save(d, f"buttons/{name}.svg")
 
 
+# ── 6. Certificações ───────────────────────────────────────────────
+def certifications():
+    H = 250
+    d = Doc(W, H, "Certificações de Felipe Alves",
+            "Cybersecurity Fundamentals, badge digital da IBM SkillsBuild verificado no Credly. "
+            "Fluência em Inteligência Artificial, Fundação Bradesco e Microsoft, 4 horas. "
+            "Generating Effective Prompts for AI, IBM SkillsBuild, 4 horas e 40 minutos. Todas de dezembro de 2026.")
+    brand_gradients(d)
+    d.define(
+        gradient("tileFill", [(0, BLUE_2, .55), (1, NEON, .35)], x2=1, y2=1),
+        gradient("tileEdge", [(0, BLUE, .9), (1, CYAN, .5)], x2=1, y2=1),
+        radial("certGlow", [(0, BLUE_2, .4), (1, BLUE_2, 0)], cx=.1, cy=0, r=.9),
+        gradient("rule", [(0, BLUE, .5), (1, BLUE, 0)]),
+    )
+    cw, gap = (W - 2 * 20) / 3, 20
+    for i, c in enumerate(CERTS):
+        x = i * (cw + gap)
+        d.add(d.frame(x, 0, cw, H, r=22, beam=3 if c.get("verified") else 0))
+        if c.get("verified"):
+            d.add(f'<rect x="{fmt(x + 1)}" y="1" width="{fmt(cw - 2)}" height="{H - 2}" rx="22" fill="url(#certGlow)"/>')
+            label = "VERIFICADO"
+            pw = d.measure(label, MONO_BOLD, 10.5, 2) + 40
+            px = x + cw - 24 - pw
+            d.add(f'<rect x="{fmt(px)}" y="31" width="{fmt(pw)}" height="26" rx="13" fill="{BLUE_2}" fill-opacity=".3" '
+                  f'stroke="{CYAN}" stroke-opacity=".55"/>',
+                  icon("check", px + 11, 37, 14, CYAN),
+                  d.text(label, px + 30, 48.5, MONO_BOLD, 10.5, TEXT, ls=2))
+        d.add(f'<rect x="{fmt(x + 24)}" y="24" width="44" height="44" rx="14" fill="url(#tileFill)" stroke="url(#tileEdge)"/>',
+              icon(c["key"], x + 34, 34, 24, TEXT),
+              d.text(c["issuer"], x + 24, 102, MONO_MED, 11, TEXT_2, ls=2),
+              d.text(c["title"][0], x + 24, 134, SANS, 21, TEXT),
+              d.text(c["title"][1], x + 24, 161, SANS, 21, TEXT),
+              f'<rect x="{fmt(x + 24)}" y="186" width="{fmt(cw - 48)}" height="1" fill="url(#rule)"/>',
+              diamond(x + 28, 214, 3, NEON if i else CYAN),
+              d.text(c["meta"], x + 40, 218.5, MONO_MED, 11, TEXT_2, ls=1.6),
+              d.text(c["date"], x + cw - 24, 218.5, MONO_MED, 11, "#7F97BD", "end", ls=1.6))
+    save(d, "certificacoes.svg")
+
+
 # ── 7. Rodapé ───────────────────────────────────────────────────────
 def footer():
     H = 190
@@ -614,6 +666,8 @@ def main():
     # prontos para quando você quiser exibir outros contatos (veja o comentário no README)
     button("linkedin", "LinkedIn", "idcard")
     button("email", "E-mail", "mail")
+    certifications()
+    button("credly", "Verificar badge da IBM", "external")
     footer()
 
 

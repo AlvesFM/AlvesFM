@@ -85,6 +85,20 @@ ICONS = {
         f'<circle {STROKE} cx="12" cy="12" r="9"/>'
         f'<path {STROKE} d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/>'
     ),
+    # certificações (glifos próprios, sem logotipos das instituições)
+    "shield": (
+        f'<path {STROKE} d="M12 3 5 6v5.5c0 4.3 2.9 8 7 9.5 4.1-1.5 7-5.2 7-9.5V6l-7-3z"/>'
+        f'<path {STROKE} d="m9 12 2.2 2.2L15.5 10"/>'
+    ),
+    "spark": (
+        f'<path {STROKE} d="m11 3.5 1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9L11 3.5z"/>'
+        f'<path {STROKE} d="m18.5 15 .8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/>'
+    ),
+    "prompt": (
+        f'<path {STROKE} d="M4 5h16v11H9.5L4 20.5V5z"/>'
+        f'<path {STROKE} d="m8 8.5 2.2 2L8 12.5M12.5 12.5H16"/>'
+    ),
+    "check": f'<path {STROKE} d="m5 12.5 4.5 4.5L19 7.5"/>',
 }
 
 
