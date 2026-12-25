@@ -43,6 +43,8 @@
 
 <p align="center">
   <a href="https://felipemralves.com.br"><img src="./assets/buttons/site.svg?v=25" height="40" alt="Visitar o portfólio de Felipe Alves" /></a>
+  &nbsp;
+  <img src="./assets/buttons/privado.svg?v=25" height="40" alt="Códigos privados: o código do portfólio não é aberto" />
 </p>
 
 <a href="https://www.torvya.app.br/"><img src="./assets/projects/torvya.svg?v=25" width="100%" alt="Torvya: empreendimento próprio, criado e desenvolvido em conjunto com outra pessoa. Projeto de tecnologia com soluções em NFC e uma plataforma digital. Site: torvya.app.br." /></a>
