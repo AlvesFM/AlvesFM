@@ -62,6 +62,18 @@ CREDLY_CISCO_URL = "https://www.credly.com/badges/96727d08-140d-44b3-830a-d564e1
 
 PROJECTS = [
     {
+        "slug": "portfolio",
+        "kicker": "PORTFÓLIO PESSOAL",
+        "name": "Portfólio Felipe Alves",
+        "desc": "Meu site pessoal: estudos de caso dos sites publicados, como construo com IA, "
+                "ferramentas e certificações, com um globo 3D interativo no topo.",
+        "chips_label": "STACK",
+        "chips": ["Next.js", "React Three Fiber", "Vercel"],
+        "link": ("external", "felipemralves.com.br"),
+        "url_bar": "felipemralves.com.br",
+        "image": "projects/portfolio.jpg",
+    },
+    {
         "slug": "torvya",
         "kicker": "NFC · QR CODE · PLATAFORMA",
         "name": "Torvya",
